@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  /* ---------- Spelling Showdown ---------- */
+  .sd-card{max-width:680px;margin:0 auto}
+  .sd-ic{background:var(--purple-soft)}
+  .sd-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:6px}
+  .sd-type{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:18px;background:#f3eee4;border:4px solid transparent;font-weight:800;text-align:center;line-height:1.2}
+  .sd-type .ic{font-size:34px;line-height:1}
+  .sd-type small{display:block;font-weight:700;color:var(--muted);font-size:13px}
+  .sd-type.on{background:var(--blue-soft);border-color:var(--blue)}
+  .sd-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0;--t:54px}
+  .sd-tile{width:var(--t);height:calc(var(--t) * 1.18);border-radius:14px;background:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 0 0 3px var(--line);display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:calc(var(--t) * .62);color:var(--blue-dk);transition:background .25s,color .25s}
+  .sd-tile.scr{background:var(--purple-soft);color:#4f3b8c;box-shadow:inset 0 -4px 0 rgba(0,0,0,.1)}
+  .sd-tile.blank{background:var(--yellow-soft);box-shadow:inset 0 0 0 3px var(--yellow);color:transparent}
+  .sd-tile.ok{background:var(--green-soft);color:#24684a;box-shadow:inset 0 0 0 3px var(--green)}
+  .sd-tile.gap{background:none;box-shadow:none;width:calc(var(--t) * .35)}
+  .sd-tile.sdpop{animation:tileIn .35s ease both}
+  @keyframes tileIn{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+  .sd-in{width:100%;max-width:420px;font:inherit;font-size:30px;font-weight:800;text-align:center;letter-spacing:.05em;padding:10px 16px;border:3px solid var(--line);border-radius:16px;outline:none;color:var(--ink);background:#fff}
+  .sd-in:focus{border-color:var(--blue)}
+  .sd-in.no{border-color:var(--coral);animation:shake .4s}
+  .sd-in.ok{border-color:var(--green);background:var(--green-soft)}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .sd-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .sd-chip{display:inline-flex;align-items:center;gap:6px;background:var(--purple-soft);color:#4f3b8c;font-weight:800;padding:5px 14px;border-radius:999px;font-size:15px;margin-top:4px}
+  .sd-score{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:22px;color:var(--green)}
+  .sd-how{font-weight:700;color:var(--muted);margin:6px 0 0}
+  .sd-small-hear{width:auto;height:auto;border-radius:999px;font-size:16px;padding:8px 16px;margin:0 auto;display:inline-flex;gap:6px;background:var(--yellow-soft);font-weight:800}
+  .sd-stars{font-size:44px;letter-spacing:6px}
+
+  /* Spelling Showdown: full-screen projector view (?showdown=1) */
+  body.sd-full{background:#1f3a57}
+  #sdBoard{min-height:100vh;display:flex;flex-direction:column;gap:2vh;padding:2vh 3vw;max-width:1500px;margin:0 auto}
+  .sdb-head{display:flex;align-items:center;gap:16px;color:#fff;flex-wrap:wrap}
+  .sdb-head h1{font-size:clamp(26px,3vw,44px);font-weight:700}
+  .sdb-head .sub{opacity:.8;font-weight:800}
+  .sdb-head .sdb-actions{margin-left:auto;display:flex;gap:8px}
+  .sdb-btn{background:rgba(255,255,255,.15);color:#fff;font-weight:800;padding:10px 16px;border-radius:999px}
+  .sdb-btn:hover{background:rgba(255,255,255,.25)}
+  .sdb-stage{flex:1;min-height:52vh;background:var(--bg);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3vh 3vw 2.5vh;position:relative;overflow:hidden}
+  .sdb-stage .sd-tiles{--t:clamp(54px,7.2vw,116px);gap:clamp(8px,1vw,16px)}
+  .sdb-stage .sd-types{width:min(900px,100%);gap:18px}
+  .sdb-stage .sd-type{font-size:clamp(17px,1.6vw,24px);padding:18px 12px}
+  .sdb-stage .sd-type .ic{font-size:clamp(36px,3.6vw,56px)}
+  .sdb-stage .sd-type small{font-size:clamp(13px,1.1vw,16px)}
+  .sdb-stage .opts{font-size:clamp(16px,1.4vw,21px)}
+  .sdb-label{font-family:Fredoka,Nunito,sans-serif;font-size:clamp(24px,2.6vw,40px);font-weight:600;margin:4px 0 8px}
+  .sdb-meta{font-weight:800;color:var(--muted);font-size:clamp(15px,1.3vw,20px)}
+  .sdb-answer{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(60px,8.5vw,140px);color:var(--green);letter-spacing:.04em;line-height:1.05;animation:in .3s ease}
+  .sdb-sentence{font-size:clamp(18px,1.7vw,26px);font-weight:700;color:var(--muted);max-width:950px;margin-top:6px}
+  .sdb-ctrls{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:2.4vh}
+  .sdb-stage .mg-msg{min-height:0;margin-top:6px}
+  .sdb-ctrls .big-btn{font-size:clamp(17px,1.6vw,24px);padding:14px 26px}
+  .sdb-ear{width:clamp(130px,13vw,200px);height:clamp(130px,13vw,200px);font-size:clamp(52px,5.6vw,88px);margin:10px auto 14px}
+  .sdb-timer{position:absolute;left:0;right:0;top:0;height:14px;background:#ebe5d8}
+  .sdb-timer div{height:100%;background:var(--green);transition:width 1s linear,background .3s}
+  .sdb-timer.low div{background:var(--coral)}
+  .sdb-clock{position:absolute;right:22px;top:24px;font-family:Fredoka,Nunito,sans-serif;font-size:clamp(28px,3vw,46px);font-weight:600;color:var(--blue-dk)}
+  .sdb-clock.low{color:var(--coral)}
+  .sdb-up{font-family:Fredoka,Nunito,sans-serif;font-size:clamp(26px,3vw,44px);color:var(--coral);font-weight:700;animation:bump .6s ease 3}
+  .sdb-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:clamp(16px,1.4vw,21px);margin-top:6px}
+  .sdb-chip{background:#ebe5d8;border-radius:999px;padding:8px 16px;font-weight:800}
+  .sdb-chip.on{background:var(--blue);color:#fff}
+  .sdb-pods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2vw}
+  .sdb-pod{position:relative;border-radius:22px;padding:1.4vh .6vw;background:var(--pc);color:#fff;text-align:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.16);border:5px solid transparent;transition:transform .15s;cursor:default}
+  .sdb-pod.dark{color:#3d2f00}
+  .sdb-pod b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:clamp(40px,5vw,84px);font-weight:600;line-height:1}
+  .sdb-pod .pn{font-weight:800;font-size:clamp(14px,1.5vw,22px);text-transform:uppercase;letter-spacing:.06em}
+  .sdb-pod .key{position:absolute;left:10px;top:6px;font-size:13px;font-weight:800;opacity:.7}
+  .sdb-pod.can{cursor:pointer}
+  .sdb-pod.can:hover{transform:translateY(-4px)}
+  .sdb-pod.got{border-color:#fff;box-shadow:0 0 0 5px var(--pc),inset 0 -6px 0 rgba(0,0,0,.16)}
+  .sdb-pod.got::after{content:'✓ +1';position:absolute;right:8px;top:6px;font-size:14px;font-weight:800;background:#fff;color:var(--pk);border-radius:999px;padding:0 8px}
+  .sdb-pod.win::before{content:'👑';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:36px}
+  .sdb-pod.bump{animation:bump .4s ease}
+  @keyframes bump{40%{transform:scale(1.08)}}
+  .sdb-hint{color:#cfe0ef;font-weight:700;text-align:center;font-size:14px;margin-top:-1vh}
+  .sdb-rank{width:min(620px,100%);margin-top:10px}
+  .sdb-rank div{display:flex;align-items:center;gap:14px;padding:6px 18px;border-radius:14px;margin-top:6px;font-weight:800;font-size:clamp(16px,1.6vw,24px);background:#fff}
+  .sdb-rank i{width:22px;height:22px;border-radius:50%;background:var(--pc);flex:none}
+  .sdb-rank span{flex:1;text-align:left}
+  .sdb-rank b{font-family:Fredoka,Nunito,sans-serif;font-size:1.3em;color:var(--pk)}
+
+  @media (max-width:760px){
+    .sd-types{grid-template-columns:1fr;gap:8px}
+    .sd-type{flex-direction:row;justify-content:flex-start;text-align:left;padding:10px 12px;gap:12px}
+    .sd-type .ic{font-size:28px}
+    .sd-tiles{--t:40px;gap:6px}
+    .sd-in{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🔤 Spelling Showdown</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<main class="wrap" id="soloWrap">
+  <div id="sdBody"></div>
+</main>
+<div id="sdBoard" style="display:none"></div>
+<script src="../settings.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/kit.js"></script>
+<script>
+  /* ---------- SPELLING SHOWDOWN ----------
+     Words come from the Spelling tab of your Sheet (column C = optional sentence).
+     Students play solo on the Games tab. Pod projector view: website link + ?showdown=1 */
+  const PODS = [
+    {name:'Red',    c:'#d9443a', k:'#a52b22'},
+    {name:'Orange', c:'#ee8424', k:'#a8550e'},
+    {name:'Yellow', c:'#f2c12e', k:'#7a5a00', dark:true},
+    {name:'Green',  c:'#3d9a6c', k:'#24684a'},
+    {name:'Blue',   c:'#2b6cb0', k:'#1d4b7d'}
+  ];
+  const SD_ROUNDS = {
+    scramble: {ic:'🔀', name:'Scramble',         how:'Unscramble the letters to spell the word!'},
+    missing:  {ic:'🧩', name:'Missing Letters',  how:'Fill in the missing letters!'},
+    hear:     {ic:'👂', name:'Hear It, Spell It', how:'Listen carefully and spell the word!'}
+  };
+  // Spelling patterns the "Missing Letters" round looks for (first group that matches wins).
+  const SD_CHUNKS = [
+    ['eigh','ough','augh','tch','dge','igh','scr','spr','str','spl','squ','thr','shr','ch','sh','th','wh','ph','ck','ng','nk','kn','wr','gn','qu'],
+    ['ee','ea','ai','ay','oa','oe','oo','ou','ow','oi','oy','ie','ue','ew','au','aw','ei','ey'],
+    ['ar','er','ir','or','ur']
+  ].map(g => g.slice().sort((a, b) => b.length - a.length));
+  const sdNorm = s => String(s || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
+
+  function sdScramble(word){
+    const letters = word.toLowerCase().replace(/[^a-z]/g, '').split('');
+    let s = letters;
+    for(let k = 0; k < 30; k++){ s = shuffle(letters); if(s.join('') !== letters.join('')) break; }
+    return s.map(c => ({c, k:'scr'}));
+  }
+  function sdMissing(word){
+    const w = word.toLowerCase();
+    const nLetters = w.replace(/[^a-z]/g, '').length;
+    const cap = Math.max(1, Math.floor(nLetters / 2));
+    const blank = new Set();
+    for(const group of SD_CHUNKS){
+      const hits = [];
+      let i = 0;
+      while(i < w.length){
+        const m = group.find(c => w.startsWith(c, i));
+        if(m){ hits.push([i, m.length]); i += m.length; } else i++;
+      }
+      if(!hits.length) continue;
+      let used = 0;
+      shuffle(hits).forEach(([s, l]) => {
+        if(used && used + l > cap) return;
+        if(l >= nLetters) return;
+        for(let k = 0; k < l; k++) blank.add(s + k);
+        used += l;
+      });
+      if(blank.size) break;
+    }
+    if(!blank.size){
+      const vowels = [];
+      for(let i = 0; i < w.length; i++) if(/[aeiouy]/.test(w[i])) vowels.push(i);
+      shuffle(vowels).slice(0, Math.max(1, Math.min(2, cap))).forEach(i => blank.add(i));
+      if(!blank.size && w.length) blank.add(w.length - 1);
+    }
+    return w.split('').map((c, i) => / /.test(c) ? {k:'gap'} : {c, k: blank.has(i) ? 'blank' : ''});
+  }
+  function sdMakeDeck(words, types){
+    let ts = types.filter(t => SD_ROUNDS[t] && (t !== 'hear' || canSpeak));
+    if(!ts.length) ts = ['scramble'];
+    let bag = [];
+    return shuffle(words).map(x => {
+      if(!bag.length) bag = shuffle(ts);
+      const t = bag.pop();
+      return {w: x.word, s: x.sentence || '', t, p: t === 'scramble' ? sdScramble(x.word) : t === 'missing' ? sdMissing(x.word) : null};
+    });
+  }
+  function sdWords(rev, ch){
+    return DATA.spelling.filter(x => x.type === 'List' || (rev && x.type === 'Review') || (ch && x.type === 'Challenge'));
+  }
+  function sdTiles(p, solved){
+    return `<div class="sd-tiles">${p.map((x, i) => x.k === 'gap' ? '<span class="sd-tile gap"></span>'
+      : `<span class="sd-tile ${solved && x.k === 'blank' ? 'ok' : x.k} sdpop" style="animation-delay:${i * 45}ms">${esc(x.c)}</span>`).join('')}</div>`;
+  }
+  const sdWordTiles = w => w.toLowerCase().split('').map(c => c === ' ' ? {k:'gap'} : {c, k:'ok'});
+  function sdSay(it, withSentence){
+    const sent = it.s ? it.s.replace(/[.!?\s]+$/, '') + '.' : '';
+    say(withSentence && sent ? `${it.w}.  ${sent}  ${it.w}.` : `${it.w}.  ${it.w}.`, 0.8);
+  }
+  function sdTypeCards(sel){
+    return `<div class="sd-types">${Object.keys(SD_ROUNDS).map(k => {
+      const R = SD_ROUNDS[k], off = k === 'hear' && !canSpeak;
+      return `<button class="sd-type ${sel.includes(k) && !off ? 'on' : ''}" data-type="${k}" ${off ? 'disabled title="This device cannot read words aloud"' : ''}>
+        <span class="ic">${R.ic}</span><span>${R.name}<small>${off ? 'Needs sound' : k === 'scramble' ? 'Mixed-up letters' : k === 'missing' ? 'Fill in the blanks' : 'Listen and spell'}</small></span></button>`;
+    }).join('')}</div>`;
+  }
+  function sdWordOpts(rev, ch){
+    const hasRev = DATA.spelling.some(w => w.type === 'Review'), hasCh = DATA.spelling.some(w => w.type === 'Challenge');
+    if(!hasRev && !hasCh) return '';
+    return `<div class="opts">${hasRev ? `<label><input type="checkbox" id="sdRev" ${rev ? 'checked' : ''}> Review words</label>` : ''}
+      ${hasCh ? `<label><input type="checkbox" id="sdCh" ${ch ? 'checked' : ''}> Challenge words</label>` : ''}</div>`;
+  }
+
+  /* ----- Solo play (Games tab, Chromebooks) ----- */
+  const SD = {
+    types: store.get('sdTypes', ['scramble','missing','hear']),
+    rev: store.get('sdRev', true),
+    ch: store.get('sdCh', false),
+    game: null
+  };
+  const sdSet = html => { $('#sdBody').innerHTML = html; };
+
+  function sdSetup(){
+    SD.game = null;
+    if(canSpeak) speechSynthesis.cancel();
+    if(!DATA.spelling.length){ sdSet('<div class="card muted">No spelling words posted yet. Check back soon!</div>'); return; }
+    sdSet(`<div class="card sd-card">
+        <div class="rar-head"><div class="rar-ic sd-ic">🔤</div><div><h3>Spelling Showdown</h3>
+          <div class="muted" style="font-weight:700">${DATA.spellingDate ? 'Spelling list for ' + esc(DATA.spellingDate) : 'This week’s spelling words'}</div></div></div>
+        <div class="rar-how">Crack each puzzle and type the word. Get it on the <b>first try</b> for 10 points, or the second try for 5!</div>
+        <h3 class="step" style="margin-top:4px">Pick your rounds</h3>
+        ${sdTypeCards(SD.types)}
+        ${sdWordOpts(SD.rev, SD.ch)}
+        <div class="mg-msg" id="sdMsg" style="text-align:center"></div>
+        <div style="text-align:center"><button class="big-btn go" id="sdGo">Start ▶</button></div>
+      </div>
+      <p class="muted" style="text-align:center;font-weight:700;font-size:13px;margin:10px 0 0">Teacher: <a href="spelling.html?pods=1">📽️ switch to the pod projector game</a></p>`);
+    document.querySelectorAll('#sdBody .sd-type').forEach(b => b.onclick = () => {
+      const k = b.dataset.type;
+      SD.types = SD.types.includes(k) ? SD.types.filter(x => x !== k) : SD.types.concat(k);
+      store.set('sdTypes', SD.types);
+      b.classList.toggle('on', SD.types.includes(k));
+    });
+    if($('#sdRev')) $('#sdRev').onchange = e => { SD.rev = e.target.checked; store.set('sdRev', SD.rev); };
+    if($('#sdCh')) $('#sdCh').onchange = e => { SD.ch = e.target.checked; store.set('sdCh', SD.ch); };
+    $('#sdGo').onclick = () => {
+      const types = SD.types.filter(t => t !== 'hear' || canSpeak);
+      if(!types.length){ $('#sdMsg').textContent = 'Pick at least one round!'; return; }
+      sdStart(sdWords(SD.rev, SD.ch), types);
+    };
+  }
+
+  function sdStart(words, types){
+    if(!words.length) return;
+    SD.game = {deck: sdMakeDeck(words, types), types, i: 0, tries: 0, pts: 0, first: 0, streak: 0, missed: [], wait: false};
+    sdQ();
+  }
+
+  function sdQ(){
+    const g = SD.game, it = g.deck[g.i], R = SD_ROUNDS[it.t];
+    g.tries = 0; g.wait = false;
+    const pct = Math.round(g.i / g.deck.length * 100);
+    sdSet(`<div class="card practice sd-card">
+        <div class="sd-top"><button class="icon-btn" id="sdQuit">← Menu</button>
+          <div class="eyebrow">Word ${g.i + 1} of ${g.deck.length}</div>
+          <div class="sd-score">⭐ ${g.pts}</div></div>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+        <span class="sd-chip">${R.ic} ${R.name}</span>
+        <p class="sd-how">${R.how}</p>
+        <div id="sdPuzzle">${it.t === 'hear' ? '<button class="hear" id="sdHear" aria-label="Hear the word">🔊</button>' : sdTiles(it.p)}</div>
+        ${it.t !== 'hear' && canSpeak ? '<button class="hear sd-small-hear" id="sdHear">🔊 Hear it</button>' : ''}
+        <div style="margin-top:14px"><input class="sd-in" id="sdIn" maxlength="30" placeholder="Type the word" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="fb" id="sdFb" style="margin-top:8px">&nbsp;</div>
+        <div class="row-btns" id="sdBtns" style="margin-top:6px"><button class="big-btn check" id="sdCheck">✓ Check</button></div>
+      </div>`);
+    $('#sdQuit').onclick = sdSetup;
+    if($('#sdHear')) $('#sdHear').onclick = () => sdSay(it, true);
+    if(it.t === 'hear' && canSpeak) setTimeout(() => sdSay(it, true), 300);
+    const inp = $('#sdIn');
+    inp.focus();
+    inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); g.wait ? sdNext() : sdCheck(); } };
+    $('#sdCheck').onclick = sdCheck;
+  }
+
+  function sdCheck(){
+    const g = SD.game, it = g.deck[g.i], inp = $('#sdIn'), fb = $('#sdFb');
+    if(g.wait) return;
+    const typed = sdNorm(inp.value);
+    if(!typed){ fb.className = 'fb no'; fb.textContent = 'Type the word first!'; inp.focus(); return; }
+    inp.classList.remove('ok', 'no'); void inp.offsetWidth;
+    if(typed === sdNorm(it.w)){
+      const pts = g.tries === 0 ? 10 : 5;
+      g.pts += pts; g.streak++;
+      if(g.tries === 0) g.first++;
+      g.wait = true;
+      inp.classList.add('ok'); inp.readOnly = true;
+      $('#sdPuzzle').innerHTML = it.t === 'missing' ? sdTiles(it.p, true) : sdTiles(sdWordTiles(it.w));
+      const praise = ['Nice!','You got it!','Awesome!','Super speller!','Yes!','Great job!'];
+      fb.className = 'fb ok';
+      fb.textContent = `+${pts}  ` + (g.streak >= 3 ? `🔥 ${g.streak} in a row!` : praise[Math.floor(Math.random() * praise.length)]);
+      document.querySelector('#sdBody .sd-score').textContent = '⭐ ' + g.pts;
+      sndRight();
+      $('#sdBtns').innerHTML = '';
+      const qi = g.i;
+      setTimeout(() => { if(SD.game === g && g.i === qi) sdNext(); }, 1200);
+    } else if(g.tries === 0){
+      g.tries = 1; g.streak = 0;
+      inp.classList.add('no'); sndWrong();
+      fb.className = 'fb no'; fb.textContent = 'Not quite. Try again!';
+      inp.select();
+    } else {
+      g.streak = 0; g.wait = true;
+      if(!g.missed.some(m => m.word === it.w)) g.missed.push({word: it.w, sentence: it.s, type: 'List'});
+      inp.classList.add('no'); inp.readOnly = true; sndWrong();
+      $('#sdPuzzle').innerHTML = sdTiles(sdWordTiles(it.w));
+      fb.className = 'fb no'; fb.innerHTML = `The word is “<b>${esc(it.w)}</b>”. Look closely, then keep going!`;
+      $('#sdBtns').innerHTML = '<button class="big-btn go" id="sdNextBtn">Next word →</button>';
+      $('#sdNextBtn').onclick = sdNext;
+      if(canSpeak) say(it.w, 0.8);
+      inp.focus();
+    }
+  }
+
+  function sdNext(){
+    const g = SD.game;
+    if(!g) return;
+    g.i++;
+    g.i < g.deck.length ? sdQ() : sdResults();
+  }
+
+  function sdResults(){
+    const g = SD.game, n = g.deck.length, ratio = g.first / n;
+    const stars = ratio >= .9 ? 3 : ratio >= .7 ? 2 : 1;
+    const msg = g.first === n ? 'Perfect! Every word on the first try! 🌟' : ratio >= .8 ? 'Super spelling!' : ratio >= .5 ? 'Nice work! Keep practicing!' : 'Good effort! Practice makes progress!';
+    g.wait = true;
+    sdSet(`<div class="card practice sd-card">
+        <div class="eyebrow">Showdown complete!</div>
+        <div class="sd-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+        <div class="score">${g.pts} pts</div>
+        <h3 style="font-size:22px">${msg}</h3>
+        <p class="muted" style="font-weight:700;margin:6px 0 0">${g.first} of ${n} words on the first try</p>
+        ${g.missed.length ? `<p class="muted" style="margin:14px 0 6px;font-weight:700">Words to practice:</p>
+          <div class="words" style="justify-content:center">${g.missed.map(m => `<span class="word" style="cursor:default">${esc(m.word)}</span>`).join('')}</div>` : ''}
+        <div class="row-btns" style="margin-top:20px">
+          <button class="big-btn soft" id="sdMenu">Menu</button>
+          ${g.missed.length ? '<button class="big-btn retry" id="sdMissed">↺ Practice missed words</button>' : ''}
+          <button class="big-btn go" id="sdAgain">Play again ▶</button>
+        </div></div>`);
+    if(g.first === n){ sndWin(); confetti(); if(canSpeak) say('Perfect score! Great spelling!', 0.95); }
+    $('#sdMenu').onclick = sdSetup;
+    $('#sdAgain').onclick = () => sdStart(sdWords(SD.rev, SD.ch), g.types);
+    if($('#sdMissed')) $('#sdMissed').onclick = () => sdStart(g.missed, g.types);
+  }
+
+  /* ----- Pod projector view (?showdown=1) ----- */
+  const SDB = Object.assign({types: ['scramble','missing','hear'], rev: false, ch: false, timer: 30}, store.get('sdbSet', {}));
+  let G = store.get('sdbGame', null);   // the pod game in progress (survives a page refresh)
+  let sdbScreen = 'setup', sdbTimer = null;
+  const sdbSave = () => { store.set('sdbGame', G); store.set('sdbSet', SDB); };
+
+  function sdbInit(){
+    document.body.classList.add('sd-full');
+    $('#soloWrap').style.display = 'none';
+    const box = $('#sdBoard');
+    box.style.display = '';
+    box.innerHTML = `
+      <header class="sdb-head">
+        <div class="logo">🔤</div>
+        <div><h1>Spelling Showdown</h1><div class="sub">${DATA.spellingDate ? 'Spelling list for ' + esc(DATA.spellingDate) : esc(DATA.className)}</div></div>
+        <div class="sdb-actions"><button class="sdb-btn" id="sdbSound">${SOUND.on ? '🔊' : '🔇'}</button><button class="sdb-btn" id="sdbMenu">☰ Menu</button><a class="sdb-btn" href="spelling.html" style="text-decoration:none">🧑‍💻 Solo mode</a></div>
+      </header>
+      <section class="sdb-stage" id="sdbStage"></section>
+      <section class="sdb-pods" id="sdbPods"></section>
+      <div class="sdb-hint">Space = reveal / next word · 1–5 = give a pod a point · S = say the word</div>`;
+    $('#sdbSound').onclick = e => { SOUND.toggle(); e.currentTarget.textContent = SOUND.on ? '🔊' : '🔇'; };
+    $('#sdbMenu').onclick = sdbSetup;
+    document.addEventListener('keydown', sdbKey);
+    sdbSetup();
+  }
+
+  function sdbPods(bump){
+    const sc = G ? G.scores : [0,0,0,0,0];
+    const tap = !!(G && sdbScreen === 'word' && G.revealed);
+    let win = [];
+    if(G && sdbScreen === 'end'){ const top = Math.max(...sc); if(top > 0) win = sc.map((s, i) => s === top); }
+    $('#sdbPods').innerHTML = PODS.map((p, i) => `<button class="sdb-pod ${p.dark ? 'dark' : ''} ${tap ? 'can' : ''} ${tap && G.got[i] ? 'got' : ''} ${win[i] ? 'win' : ''} ${bump === i ? 'bump' : ''}"
+        data-pod="${i}" style="--pc:${p.c};--pk:${p.k}" ${tap ? '' : 'tabindex="-1"'}><span class="key">${i + 1}</span><b>${sc[i]}</b><span class="pn">${p.name}</span></button>`).join('');
+    document.querySelectorAll('.sdb-pod').forEach(b => b.onclick = () => sdbToggle(+b.dataset.pod));
+  }
+  function sdbToggle(i){
+    if(!G || sdbScreen !== 'word' || !G.revealed) return;
+    G.got[i] = !G.got[i];
+    G.scores[i] += G.got[i] ? 1 : -1;
+    if(G.got[i]) sndRight();
+    sdbSave(); sdbPods(G.got[i] ? i : -1);
+  }
+
+  function sdbSetup(){
+    sdbStop(); sdbScreen = 'setup';
+    if(canSpeak) speechSynthesis.cancel();
+    const resume = G && !G.done;
+    const n = sdWords(SDB.rev, SDB.ch).length;
+    $('#sdbStage').innerHTML = DATA.spelling.length ? `
+      <div class="sdb-label">Pick your rounds</div>
+      ${sdTypeCards(SDB.types)}
+      ${sdWordOpts(SDB.rev, SDB.ch)}
+      <div class="sdb-row">⏱ Timer: ${[0,20,30,45,60].map(t => `<button class="sdb-chip ${SDB.timer === t ? 'on' : ''}" data-timer="${t}">${t ? t + ' sec' : 'Off'}</button>`).join('')}</div>
+      <div class="sdb-ctrls">
+        ${resume ? `<button class="big-btn soft" id="sdbResume">↺ Keep playing (word ${G.i + 1} of ${G.deck.length})</button>` : ''}
+        <button class="big-btn go" id="sdbStart">▶ ${resume ? 'New showdown (scores reset)' : 'Start the showdown'}</button>
+      </div>
+      <div class="mg-msg" id="sdbMsg"></div>
+      <p class="sdb-meta" id="sdbCount">${n} words · pods write each word on their whiteboards, then you reveal it and tap the pods that got it.</p>`
+      : '<div class="sdb-label">No spelling words yet</div><p class="sdb-meta">Add words to the Spelling tab of your Sheet, then refresh.</p>';
+    sdbPods();
+    if(!DATA.spelling.length) return;
+    document.querySelectorAll('#sdbStage .sd-type').forEach(b => b.onclick = () => {
+      const k = b.dataset.type;
+      SDB.types = SDB.types.includes(k) ? SDB.types.filter(x => x !== k) : SDB.types.concat(k);
+      b.classList.toggle('on', SDB.types.includes(k)); sdbSave();
+    });
+    const count = () => { $('#sdbCount').textContent = sdWords(SDB.rev, SDB.ch).length + ' words · pods write each word on their whiteboards, then you reveal it and tap the pods that got it.'; };
+    if($('#sdRev')) $('#sdRev').onchange = e => { SDB.rev = e.target.checked; sdbSave(); count(); };
+    if($('#sdCh')) $('#sdCh').onchange = e => { SDB.ch = e.target.checked; sdbSave(); count(); };
+    document.querySelectorAll('[data-timer]').forEach(b => b.onclick = () => {
+      SDB.timer = +b.dataset.timer; sdbSave();
+      document.querySelectorAll('[data-timer]').forEach(x => x.classList.toggle('on', x === b));
+    });
+    if($('#sdbResume')) $('#sdbResume').onclick = sdbShow;
+    $('#sdbStart').onclick = () => {
+      const types = SDB.types.filter(t => t !== 'hear' || canSpeak);
+      if(!types.length){ $('#sdbMsg').textContent = 'Pick at least one round!'; return; }
+      G = {deck: sdMakeDeck(sdWords(SDB.rev, SDB.ch), types), i: 0, revealed: false, got: [false,false,false,false,false], scores: [0,0,0,0,0], done: false};
+      sdbSave(); sdbShow();
+    };
+  }
+
+  function sdbShow(){
+    sdbStop(); sdbScreen = 'word';
+    if(canSpeak) speechSynthesis.cancel();
+    const it = G.deck[G.i], R = SD_ROUNDS[it.t];
+    $('#sdbStage').innerHTML = `
+      ${SDB.timer && !G.revealed ? '<div class="sdb-timer" id="sdbBar"><div style="width:100%"></div></div><div class="sdb-clock" id="sdbClock"></div>' : ''}
+      <div class="sdb-meta">Word ${G.i + 1} of ${G.deck.length}</div>
+      <div class="sdb-label">${R.ic} ${R.name}</div>
+      <div id="sdbPuzzle">${it.t === 'hear' ? '<button class="hear sdb-ear" id="sdbEar" aria-label="Hear the word">🔊</button>' : sdTiles(it.p, G.revealed)}</div>
+      <div id="sdbAns"></div>
+      <div class="sdb-ctrls" id="sdbCtrls"></div>`;
+    if($('#sdbEar')) $('#sdbEar').onclick = () => sdSay(it, true);
+    if(G.revealed) sdbRevealUI(false);
+    else {
+      $('#sdbCtrls').innerHTML = `${canSpeak ? '<button class="big-btn soft" id="sdbSay">🔊 Say it</button>' : ''}<button class="big-btn check" id="sdbReveal">👀 Reveal the word</button>`;
+      if($('#sdbSay')) $('#sdbSay').onclick = () => sdSay(it, true);
+      $('#sdbReveal').onclick = sdbReveal;
+      if(it.t === 'hear') setTimeout(() => { if(sdbScreen === 'word' && G.deck[G.i] === it && !G.revealed) sdSay(it, true); }, 350);
+      sdbStartTimer();
+    }
+    sdbPods();
+  }
+
+  function sdbReveal(){
+    if(!G || G.revealed) return;
+    sdbStop();
+    G.revealed = true; G.got = [false,false,false,false,false];
+    sdbSave();
+    const bar = $('#sdbBar'), clk = $('#sdbClock');
+    if(bar) bar.remove(); if(clk) clk.remove();
+    sdbRevealUI(true);
+    sdbPods();
+  }
+
+  function sdbRevealUI(fresh){
+    const it = G.deck[G.i], last = G.i === G.deck.length - 1;
+    if(it.t === 'missing') $('#sdbPuzzle').innerHTML = sdTiles(it.p, true);
+    else $('#sdbPuzzle').innerHTML = '';
+    $('#sdbAns').innerHTML = `${it.t !== 'missing' ? `<div class="sdb-answer">${esc(it.w)}</div>` : ''}
+      ${it.s ? `<div class="sdb-sentence">“${esc(it.s)}”</div>` : ''}
+      <div class="sdb-meta" style="margin-top:12px">Tap each pod that spelled it right (or press 1–5).</div>`;
+    $('#sdbCtrls').innerHTML = `${canSpeak ? '<button class="big-btn soft" id="sdbSay">🔊 Say it</button>' : ''}
+      <button class="big-btn soft" id="sdbAll">✓ Every pod got it</button>
+      <button class="big-btn go" id="sdbNext">${last ? '🏆 See the winner' : 'Next word ▶'}</button>`;
+    if($('#sdbSay')) $('#sdbSay').onclick = () => say(it.w, 0.8);
+    $('#sdbAll').onclick = () => { PODS.forEach((_, i) => { if(!G.got[i]) sdbToggle(i); }); };
+    $('#sdbNext').onclick = sdbNext;
+    if(fresh && canSpeak) say(it.w, 0.85);
+  }
+
+  function sdbNext(){
+    if(!G || !G.revealed) return;
+    G.i++; G.revealed = false; G.got = [false,false,false,false,false];
+    if(G.i >= G.deck.length){ G.i = G.deck.length - 1; G.revealed = true; G.done = true; sdbSave(); sdbEnd(); return; }
+    sdbSave(); sdbShow();
+  }
+
+  function sdbEnd(){
+    sdbStop(); sdbScreen = 'end';
+    const sc = G.scores, top = Math.max(...sc);
+    const winners = PODS.filter((_, i) => sc[i] === top && top > 0).map(p => p.name);
+    const title = !winners.length ? 'Showdown complete!' : winners.length === 1 ? `${winners[0]} Pod wins!` : `It's a tie: ${winners.join(' & ')}!`;
+    const order = PODS.map((p, i) => ({p, s: sc[i]})).sort((a, b) => b.s - a.s);
+    $('#sdbStage').innerHTML = `
+      <div style="font-size:clamp(46px,5vw,90px);line-height:1">🏆</div>
+      <div class="sdb-label" style="font-size:clamp(30px,3.6vw,58px);margin:0">${esc(title)}</div>
+      <div class="sdb-meta">${G.deck.length} words spelled · Mighty oh yeah!</div>
+      <div class="sdb-rank">${order.map(o => `<div style="--pc:${o.p.c};--pk:${o.p.k}"><i></i><span>${o.p.name} Pod</span><b>${o.s}</b></div>`).join('')}</div>
+      <div class="sdb-ctrls"><button class="big-btn soft" id="sdbBack">☰ Menu</button><button class="big-btn go" id="sdbAgain">▶ New showdown</button></div>`;
+    sdbPods();
+    $('#sdbBack').onclick = sdbSetup;
+    $('#sdbAgain').onclick = () => { G = null; sdbSave(); sdbSetup(); };
+    sndWin(); confetti();
+    if(canSpeak && winners.length) say(`${winners.join(' and ')} ${winners.length > 1 ? 'pods win' : 'pod wins'}! Mighty oh yeah!`, 0.95);
+  }
+
+  function sdbStartTimer(){
+    sdbStop();
+    const total = SDB.timer, bar = $('#sdbBar'), clk = $('#sdbClock');
+    if(!total || !bar) return;
+    let left = total;
+    clk.textContent = left;
+    requestAnimationFrame(() => { bar.firstElementChild.style.width = ((left - 1) / total * 100) + '%'; });
+    sdbTimer = setInterval(() => {
+      left--;
+      if(!$('#sdbBar')){ sdbStop(); return; }
+      clk.textContent = Math.max(0, left);
+      bar.firstElementChild.style.width = Math.max(0, (left - 1) / total * 100) + '%';
+      if(left <= 5){ bar.classList.add('low'); clk.classList.add('low'); }
+      if(left <= 0){
+        sdbStop();
+        beep([880, 660, 880], 0.18, 'square');
+        clk.textContent = '0';
+        const m = document.createElement('div'); m.className = 'sdb-up'; m.textContent = '⏰ Boards up!';
+        $('#sdbAns').appendChild(m);
+      }
+    }, 1000);
+  }
+  function sdbStop(){ if(sdbTimer){ clearInterval(sdbTimer); sdbTimer = null; } }
+
+  function sdbKey(e){
+    if(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    const k = e.key;
+    if(sdbScreen !== 'word' || !G) return;
+    if(k === ' ' || k === 'Enter'){
+      e.preventDefault();
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      G.revealed ? sdbNext() : sdbReveal();
+    } else if(/^[1-5]$/.test(k)){ sdbToggle(+k - 1); }
+    else if(k === 's' || k === 'S'){ const it = G.deck[G.i]; G.revealed ? say(it.w, 0.8) : sdSay(it, true); }
+  }
+
+
+  if(DATA.pods) sdbInit(); else sdSetup();
+</script>
+</body>
+</html>

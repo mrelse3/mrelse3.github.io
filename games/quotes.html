@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2b3a;--muted:#5f6c7b;--line:#e8e1d3;--blue:#2b5d8a;--blue-dk:#22496d;--blue-soft:#e4eef7;
+  --yellow:#f4b63f;--yellow-soft:#fdf2d8;--green:#3d9a6c;--green-soft:#e2f2e9;--coral:#e2704f;--coral-soft:#fbe6df;--purple:#7b62b8;--purple-soft:#eee9f8;}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Nunito,Verdana,serif;color:var(--ink);background:#f5f1e8;min-height:100vh;font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.show{display:block}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:900}
+.title{text-align:center;font-size:clamp(30px,5vw,46px);color:var(--blue-dk);margin:4px 0 2px}
+.subtitle{text-align:center;color:var(--muted);font-weight:700;margin:0 0 16px;font-size:19px}
+.hero{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:6px}
+.hero .who{font-size:64px;line-height:1}
+.panel{background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 28px rgba(31,43,58,.07);margin-bottom:14px}
+.panel h2{font-size:22px;margin-bottom:12px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.lvl{text-align:left;border:4px solid transparent;border-radius:18px;padding:14px;background:#f3eee4;transition:transform .1s}
+.lvl:hover{transform:translateY(-2px)}
+.lvl.sel{border-color:var(--blue);background:var(--blue-soft)}
+.lvl .ic{font-size:34px;display:block;line-height:1.1}
+.lvl .nm{display:block;font-size:20px;font-weight:900;margin:4px 0 2px}
+.lvl .ds{display:block;font-size:15px;color:var(--muted);font-weight:700}
+.lvl .badge{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:var(--coral);color:#fff;border-radius:999px;padding:2px 10px}
+.lvl .best{display:block;font-size:14px;font-weight:800;margin-top:6px}
+.go{display:block;width:100%;font-size:26px;font-weight:900;color:#fff;background:var(--green);border-radius:20px;padding:16px;box-shadow:0 6px 0 #2b7351}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #2b7351}
+.go.alt{background:#fff;color:var(--blue-dk);box-shadow:0 6px 0 #d6cfbf}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .go{flex:1;min-width:200px}
+.linkish{display:block;margin:12px auto 0;font-weight:800;color:var(--blue);font-size:17px}
+
+/* game */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hud .spacer{flex:1}
+.chip{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.ibtn{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.bar{height:12px;border-radius:999px;background:#e6e0d2;overflow:hidden;margin-bottom:12px}
+.bar>div{height:100%;width:0;background:var(--green);transition:width .3s}
+.qcard{background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 28px rgba(31,43,58,.07)}
+.how{font-weight:800;color:var(--blue-dk);font-size:19px;margin:0 0 10px;text-align:center}
+.comic{display:flex;align-items:center;gap:14px;justify-content:center;margin:2px 0 16px}
+.comic .who{font-size:66px;line-height:1;flex:none}
+.bubble{position:relative;background:var(--yellow-soft);border:3px solid var(--yellow);border-radius:24px;padding:10px 18px;font-size:22px;font-weight:800;max-width:560px}
+.bubble::before{content:'';position:absolute;left:-15px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid var(--yellow);border-left:0}
+.bubble.hide{color:var(--muted);font-weight:700;font-style:italic}
+.sent{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 4px;margin:6px 0}
+.wd{display:inline-block;font-size:30px;font-weight:800;padding:6px 10px;border-radius:12px;background:#fff;border:3px solid var(--line)}
+.wd.tap{background:var(--blue-soft);border-color:var(--blue-soft);color:var(--blue-dk)}
+.wd.tap:hover{border-color:#b8cfe4}
+.wd.tap.sel{background:var(--yellow);border-color:#d99a1e;color:var(--ink)}
+.wd.tap.no{background:var(--coral-soft);border-color:var(--coral);color:#a8442a}
+.sent.quotes .wd,.sent.fix .wd{border-color:transparent;padding:6px 2px}
+.gap{min-width:30px;height:58px;padding:0 3px;border-radius:12px;border:3px dashed #d8d0bf;display:inline-flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:var(--coral);letter-spacing:1px}
+.gap i{display:block;width:8px;height:8px;border-radius:50%;background:#cfc6b2}
+.gap:hover{border-color:#a9b8c7;background:#f8f5ee}
+.gap.on{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
+.gap.full{border-color:transparent;background:transparent}
+.gap.full.on{border-color:var(--blue);background:var(--blue-soft)}
+.gap.bad{border:3px solid var(--coral) !important;background:var(--coral-soft) !important}
+.pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pk{width:66px;height:66px;border-radius:16px;background:#fff;font-size:40px;font-weight:900;color:var(--coral);box-shadow:inset 0 -5px 0 rgba(0,0,0,.08),0 0 0 3px var(--line)}
+.pk:active{transform:translateY(2px)}
+.pk.del{color:var(--muted);font-size:28px}
+.pal-help{text-align:center;color:var(--muted);font-weight:700;font-size:15px;margin:8px 0 0}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choice{text-align:left;font-size:24px;font-weight:800;padding:14px 18px;border-radius:16px;background:var(--blue-soft);border:4px solid transparent}
+.choice:hover{border-color:#b8cfe4}
+.choice.no{background:var(--coral-soft);border-color:var(--coral);color:#a8442a}
+.choice.ok{background:var(--green-soft);border-color:var(--green)}
+.choice:disabled{cursor:default}
+.pm{color:var(--coral);font-weight:900;font-size:1.12em}
+.model{background:var(--green-soft);border:3px solid var(--green);border-radius:18px;padding:14px 18px;font-size:30px;font-weight:800;text-align:center}
+.fb{min-height:30px;text-align:center;font-weight:800;font-size:19px;margin-top:12px}
+.fb.ok{color:var(--green)}
+.fb.no{color:#a8442a}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{padding:13px 22px;border-radius:16px;font-weight:900;font-size:19px}
+.btn.check{background:var(--blue);color:#fff}
+.btn.next{background:var(--green);color:#fff}
+.btn.soft{background:var(--blue-soft);color:var(--blue-dk)}
+
+/* end */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat{background:#f3eee4;border-radius:16px;padding:12px;text-align:center;font-weight:800}
+.stat b{display:block;font-size:38px;font-weight:900;color:var(--blue-dk)}
+.tips{margin:0;padding-left:22px;font-weight:700}
+.tips li{margin:6px 0}
+
+/* rules */
+.modal{position:fixed;inset:0;background:rgba(15,22,32,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.modal .panel{max-width:640px;width:100%;max-height:92vh;overflow:auto;margin:0}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:2px dashed var(--line)}
+.rule:first-of-type{border-top:0}
+.rule .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:900}
+.rule p{margin:0;font-weight:700}
+.rule .ex{display:block;margin-top:4px;font-size:20px;font-weight:800;color:var(--blue-dk)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+@media (max-width:600px){
+  .wd{font-size:22px;padding:4px 7px}
+  .gap{min-width:24px;height:46px;font-size:30px}
+  .choice{font-size:19px}
+  .model{font-size:22px}
+  .bubble{font-size:18px}
+  .comic .who{font-size:50px}
+  .pk{width:54px;height:54px;font-size:32px}
+}
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>💬 Quote Quest</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<div class="wrap">
+
+  <div id="start" class="screen show">
+    <div class="hero"><span class="who">🧒</span><span style="font-size:44px">💬</span><span class="who">👧</span></div>
+    <h1 class="title">Quote Quest</h1>
+    <p class="subtitle">Become a dialogue detective! Put the talking where it belongs.</p>
+    <div class="panel"><h2>Pick your level</h2><div class="levels" id="levels"></div></div>
+    <button class="go" id="goBtn">💬 Start the Quest!</button>
+    <button class="linkish" id="rulesBtn1">📘 Read the dialogue rules</button>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="hud">
+      <span class="chip" id="hudLevel"></span>
+      <span class="chip" id="hudCount"></span>
+      <span class="spacer"></span>
+      <span class="chip">⭐ <span id="hudStars">0</span></span>
+      <button class="ibtn" id="rulesBtn2" title="Dialogue rules">📘</button>
+      <button class="ibtn" id="muteBtn" title="Sound on/off">🔊</button>
+      <button class="ibtn" id="quitBtn" title="Back to levels">🏠</button>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="qcard">
+      <p class="how" id="how"></p>
+      <div class="comic"><span class="who" id="who"></span><div class="bubble" id="bubble"></div></div>
+      <div id="body"></div>
+      <div class="fb" id="fb"></div>
+      <div class="acts" id="acts"></div>
+    </div>
+  </div>
+
+  <div id="end" class="screen">
+    <div class="hero"><span class="who">🏆</span></div>
+    <h1 class="title" id="endTitle"></h1>
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><b id="eStars"></b>stars earned</div>
+        <div class="stat"><b id="eFirst"></b>first-try answers</div>
+        <div class="stat"><b id="eBest"></b>best stars on this level</div>
+      </div>
+    </div>
+    <div class="panel"><h2 id="tipsHead"></h2><ul class="tips" id="tips"></ul></div>
+    <div class="row">
+      <button class="go" id="againBtn">🔁 Play Again</button>
+      <button class="go alt" id="homeBtn">🏠 Pick a Level</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal" id="rules">
+  <div class="panel">
+    <h2>📘 Dialogue Rules</h2>
+    <div class="rule"><span class="n">1</span><p>Put quotation marks around the exact words someone says.<span class="ex">Leo said, <b class="pm">“</b>I like pizza.<b class="pm">”</b></span></p></div>
+    <div class="rule"><span class="n">2</span><p>Start the quote with a capital letter.<span class="ex">Mia asked, “<b class="pm">W</b>here is my hat?”</span></p></div>
+    <div class="rule"><span class="n">3</span><p>Use a comma to separate the speaker tag (like <i>said Mia</i>) from the quote.<span class="ex">Mom said<b class="pm">,</b> “Time for bed.”<br>“Time for bed<b class="pm">,</b>” said Mom.</span></p></div>
+    <div class="rule"><span class="n">4</span><p>Commas, periods, question marks, and exclamation points go INSIDE the closing quotation mark.<span class="ex">“That was fun<b class="pm">!”</b> yelled Sam.</span></p></div>
+    <div class="rule"><span class="n">5</span><p>If the quote asks a question or shows strong feeling, use <b>?</b> or <b>!</b> instead of a comma.<span class="ex">“Can I play<b class="pm">?</b>” asked Ava.</span></p></div>
+    <button class="go" id="rulesClose" style="margin-top:14px;font-size:22px">Got it! 👍</button>
+  </div>
+</div>
+
+<script>
+/* Sentence bank: character emoji | the sentence written correctly. Sentences with two quote parts are the Challenge ones. */
+const BANK = [
+  "👧|Mia said, “Let's build a snowman.”",
+  "👦|Leo asked, “Can I borrow a pencil?”",
+  "🧒|Sam yelled, “Watch out for the ice!”",
+  "🧑‍🏫|The teacher said, “Line up for lunch.”",
+  "🐶|The boy called, “Come here, Max!”",
+  "👵|Grandma whispered, “The baby is sleeping.”",
+  "🧑‍🚀|The astronaut said, “We are ready for takeoff.”",
+  "🐻|The bear grumbled, “Who ate my honey?”",
+  "🧑‍🍳|The chef shouted, “Dinner is ready!”",
+  "🦊|Fox asked, “Do you want to race?”",
+  "👧|Ava said, “I finished my book.”",
+  "🧑‍🌾|The farmer said, “The cows need water.”",
+  "🐸|Frog croaked, “It is time to hop!”",
+  "👦|Jack asked, “Where is my blue mitten?”",
+  "👧|“I love snow days,” said Emma.",
+  "👦|“Can we go sledding?” asked Noah.",
+  "🧒|“That was awesome!” shouted Liam.",
+  "🧑‍🏫|“Please open your books,” said the teacher.",
+  "🐱|“I want a nap,” yawned the cat.",
+  "🐧|“The water is cold!” squeaked the penguin.",
+  "🦉|“Who is out there?” hooted the owl.",
+  "👨|“Put on your boots,” Dad said.",
+  "👩|“Did you brush your teeth?” Mom asked.",
+  "🐢|“Slow and steady wins,” said Turtle.",
+  "🦁|“I am the king!” roared the lion.",
+  "👦|“My tooth fell out!” cried Owen.",
+  "👧|“Let's read together,” said Zoe.",
+  "🐭|“Is there any cheese?” asked the mouse.",
+  "👩|“Hurry up,” said Mom, “or we will miss the bus.”",
+  "👦|“If it snows,” said Eli, “we can build a fort.”",
+  "🐻|“After my nap,” said Bear, “I will eat lunch.”",
+  "🧑‍🏫|“When the bell rings,” said the teacher, “please line up.”",
+  "🧒|“Before recess,” said Kai, “let's clean our desks.”",
+  "🐶|“If you throw the ball,” barked Rex, “I will catch it!”"
+];
+
+const ROUND = 8;
+const LEVELS = {
+  spot:   { ic:'🔍', name:'Spot the Speaker',     desc:'Tap the words the character says out loud.',   how:'Tap every word the character SAYS. Then check!' },
+  quotes: { ic:'✏️', name:'Add the Quotes',       desc:'Tap the spots where quotation marks belong.',  how:'Tap the spots between words to add quotation marks.' },
+  pick:   { ic:'✅', name:'Pick the Correct One', desc:'Find the sentence with perfect dialogue.',      how:'Which sentence is punctuated correctly?' },
+  fix:    { ic:'🛠️', name:'Fix It All',           desc:'Add every mark: “ ” , . ? !',                   how:'Tap a spot, then tap the marks to add. Order matters!', badge:'Challenge' }
+};
+const TIPS = {
+  inside:  'Commas and end marks go INSIDE the closing quotation mark.',
+  cap:     'The first word of a quote starts with a capital letter.',
+  comma:   'A comma separates the speaker tag from the quote.',
+  period:  'When the speaker tag comes after the quote, use a comma (not a period) inside the quotes.',
+  tag:     'Only the words someone SAYS go inside the quotation marks. The speaker tag stays outside.',
+  marks:   'Dialogue needs quotation marks around the spoken words.',
+  pairs:   'Quotation marks come in pairs: one to open, one to close.',
+  all:     'Put quotation marks around ALL of the words the character says.',
+  open:    'Put an opening quotation mark “ right before the first spoken word.',
+  close:   'Put a closing quotation mark ” right after the last spoken word and its punctuation.',
+  end:     'Check the end mark. Is it telling (.), asking (?), or excited (!)?',
+  extra:   'Too many marks in one spot! Only add what the sentence needs.',
+  spotTag: 'The speaker tag (like “said Mia”) tells WHO is talking. It is not part of what they say.',
+  spotMiss:'Find every word the character says out loud.'
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function getBest(k){ try{ return parseInt(localStorage.getItem('qq_best_'+k)||'0',10)||0; }catch(e){ return 0; } }
+function setBest(k,v){ try{ localStorage.setItem('qq_best_'+k,String(v)); }catch(e){} }
+
+/* ---------- sentence model ---------- */
+function parse(s){
+  return s.trim().split(/\s+/).map(t => { const m = t.match(/^(“*)(.*?)([,.?!”]*)$/); return { pre:m[1], w:m[2], post:m[3] }; });
+}
+function markSpoken(toks){
+  let inside = false;
+  toks.forEach(t => { if(t.pre.indexOf('“') >= 0) inside = true; t.sp = inside; if(t.post.indexOf('”') >= 0) inside = false; });
+  return toks;
+}
+const render = toks => toks.map(t => t.pre + t.w + t.post).join(' ');
+const clone = toks => toks.map(t => Object.assign({}, t));
+function gapsOf(toks){
+  const n = toks.length, g = [toks[0].pre];
+  for(let i=1;i<n;i++) g.push(toks[i-1].post + toks[i].pre);
+  g.push(toks[n-1].post);
+  return g;
+}
+const ITEMS = BANK.map(line => {
+  const k = line.indexOf('|'), e = line.slice(0,k), s = line.slice(k+1);
+  const toks = markSpoken(parse(s));
+  return { e, s, toks, gaps: gapsOf(toks), split: (s.match(/“/g)||[]).length > 1 };
+});
+function bubbleText(it){
+  return it.toks.filter(t => t.sp).map(t => t.w + t.post.replace(/”/g,'')).join(' ').replace(/,$/, '.');
+}
+const marked = s => esc(s).replace(/([“”,.?!])/g, '<b class="pm">$1</b>');
+
+/* wrong versions for "Pick the Correct One" */
+function variants(it){
+  const T = it.toks, n = T.length, out = [];
+  const add = (fn, why) => {
+    const c = clone(T);
+    if(fn(c) === false) return;
+    const s = render(c);
+    if(s !== it.s && !out.some(o => o.s === s)) out.push({ s, why });
+  };
+  add(c => { for(const t of c){ const m = t.post.match(/^([,.?!])”(.*)$/); if(m){ t.post = '”' + m[1] + m[2]; return; } } return false; }, 'inside');
+  add(c => { const t = c.find(t => t.pre.indexOf('“') >= 0); if(!t || t.w === 'I' || /^I'/.test(t.w) || !/^[A-Z]/.test(t.w)) return false; t.w = t.w[0].toLowerCase() + t.w.slice(1); }, 'cap');
+  add(c => { for(let i=0;i<c.length;i++){ const t = c[i];
+      if(t.post === ',' && c[i+1] && c[i+1].pre.indexOf('“') >= 0){ t.post = ''; return; }
+      if(t.post === ',”'){ t.post = '”'; return; } } return false; }, 'comma');
+  add(c => { const t = c.find(t => t.post === ',”'); if(!t) return false; t.post = '.”'; }, 'period');
+  add(c => {
+    if(it.split) return false;
+    const a = c.findIndex(t => t.pre.indexOf('“') >= 0), b = c.findIndex(t => t.post.indexOf('”') >= 0);
+    if(a === 0 && b < n-1){ c[b].post = c[b].post.replace('”',''); c[n-1].post += '”'; }
+    else if(b === n-1 && a > 0){ c[a].pre = ''; c[0].pre = '“'; }
+    else return false;
+  }, 'tag');
+  add(c => { c.forEach(t => { t.pre = ''; t.post = t.post.replace(/”/g,''); }); }, 'marks');
+  return out;
+}
+
+/* hint for one wrong spot in "Fix It All" */
+function fixHint(t, g){
+  if(t.indexOf('“') >= 0 && g.indexOf('“') < 0) return 'open';
+  if(t.indexOf('”') >= 0 && g.indexOf('”') < 0) return 'close';
+  if(/[“”]/.test(g) && !/[“”]/.test(t)) return 'tag';
+  if(/[,.?!]”/.test(t) && /”[,.?!]/.test(g)) return 'inside';
+  if(t.indexOf(',') >= 0 && g.indexOf(',') < 0) return 'comma';
+  if(g.length > t.length) return 'extra';
+  if(/[.?!]/.test(t) || /[.?!]/.test(g)) return 'end';
+  return 'comma';
+}
+
+/* ---------- state ---------- */
+const S = { level:'spot', deck:[], i:0, it:null, stars:0, first:0, tries:0, done:false,
+            sel:new Set(), qset:new Set(), gaps:[], cur:0, bad:null, wrongSel:null, opts:[], tips:{}, muted:false };
+
+function showScreen(id){ ['start','game','end'].forEach(s => $(s).classList.toggle('show', s === id)); window.scrollTo(0,0); }
+
+function renderMenu(){
+  $('levels').innerHTML = Object.keys(LEVELS).map(k => { const L = LEVELS[k];
+    return `<button class="lvl ${S.level===k?'sel':''}" data-k="${k}"><span class="ic">${L.ic}</span><span class="nm">${L.name}</span><span class="ds">${esc(L.desc)}</span>${L.badge?`<span class="badge">${L.badge}</span>`:''}<span class="best">Best: ⭐ ${getBest(k)} of ${ROUND*2}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { S.level = b.dataset.k; renderMenu(); });
+}
+
+function buildDeck(level){
+  const singles = ITEMS.filter(x => !x.split), splits = ITEMS.filter(x => x.split);
+  if(level === 'fix') return shuffle(shuffle(singles).slice(0, ROUND-3).concat(shuffle(splits).slice(0,3)));
+  return shuffle(singles).slice(0, ROUND);
+}
+
+function startGame(){
+  initAudio();
+  S.deck = buildDeck(S.level); S.i = 0; S.stars = 0; S.first = 0; S.tips = {};
+  $('hudLevel').textContent = LEVELS[S.level].ic + ' ' + LEVELS[S.level].name;
+  $('hudStars').textContent = '0';
+  showScreen('game');
+  loadQ();
+}
+
+function loadQ(){
+  const it = S.deck[S.i];
+  S.it = it; S.tries = 0; S.done = false; S.sel = new Set(); S.qset = new Set();
+  S.gaps = new Array(it.toks.length + 1).fill(''); S.cur = 0; S.bad = null; S.wrongSel = null;
+  if(S.level === 'pick') S.opts = shuffle([{ s:it.s, ok:true }].concat(shuffle(variants(it)).slice(0,2)));
+  $('hudCount').textContent = 'Sentence ' + (S.i+1) + ' of ' + S.deck.length;
+  $('barFill').style.width = (S.i / S.deck.length * 100) + '%';
+  $('how').textContent = LEVELS[S.level].how;
+  $('who').textContent = it.e;
+  const b = $('bubble');
+  if(S.level === 'spot'){ b.className = 'bubble hide'; b.textContent = 'What does the character say?'; }
+  else { b.className = 'bubble'; b.textContent = bubbleText(it); }
+  $('fb').className = 'fb'; $('fb').textContent = '';
+  drawBody(); drawActs();
+}
+
+function orient(i){ let c = 0; S.qset.forEach(g => { if(g < i) c++; }); return c % 2 ? '”' : '“'; }
+
+function drawBody(){
+  const it = S.it, n = it.toks.length, L = S.level, box = $('body');
+  if(S.done){ box.innerHTML = `<div class="model">${marked(it.s)}</div>`; return; }
+  if(L === 'pick'){
+    box.innerHTML = `<div class="choices">${S.opts.map((o,k) => `<button class="choice ${o.tried ? 'no' : ''}" data-k="${k}" ${o.tried ? 'disabled' : ''}>${marked(o.s)}</button>`).join('')}</div>`;
+    box.querySelectorAll('.choice').forEach(b => b.onclick = () => pickAnswer(+b.dataset.k));
+    return;
+  }
+  let h = '';
+  if(L === 'spot'){
+    h = it.toks.map((t,i) => `<button class="wd tap ${S.sel.has(i)?'sel':''} ${S.wrongSel && S.wrongSel.has(i)?'no':''}" data-i="${i}">${esc(t.w + t.post.replace(/”/g,''))}</button>`).join('');
+  } else {
+    for(let i=0;i<=n;i++){
+      const v = L === 'quotes' ? (S.qset.has(i) ? orient(i) : '') : S.gaps[i];
+      const cls = ['gap'];
+      if(v) cls.push('full');
+      if(L === 'fix' && S.cur === i) cls.push('on');
+      if(S.bad && S.bad.has(i)) cls.push('bad');
+      h += `<button class="${cls.join(' ')}" data-g="${i}" aria-label="Spot ${i+1}">${v ? esc(v) : '<i></i>'}</button>`;
+      if(i < n){ const t = it.toks[i]; h += `<span class="wd">${esc(L === 'quotes' ? t.w + t.post.replace(/”/g,'') : t.w)}</span>`; }
+    }
+  }
+  box.innerHTML = `<div class="sent ${L}">${h}</div>` + (L === 'fix' ?
+    `<div class="pal">${['“','”',',','.','?','!'].map(m => `<button class="pk" data-m="${m}">${m}</button>`).join('')}<button class="pk del" data-m="del" aria-label="Erase">⌫</button></div>
+     <p class="pal-help">The blue box is your spot. You can also type , . ? ! or " on the keyboard.</p>` : '');
+  box.querySelectorAll('.wd.tap').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); S.wrongSel = null; drawBody();
+  });
+  box.querySelectorAll('.gap').forEach(b => b.onclick = () => {
+    const i = +b.dataset.g; S.bad = null;
+    if(L === 'quotes'){ S.qset.has(i) ? S.qset.delete(i) : S.qset.add(i); sound('tap'); }
+    else S.cur = i;
+    drawBody();
+  });
+  box.querySelectorAll('.pk').forEach(b => b.onclick = () => addMark(b.dataset.m));
+}
+
+function drawActs(){
+  const a = $('acts'), canSpeak = 'speechSynthesis' in window;
+  const hear = canSpeak ? '<button class="btn soft" id="hearBtn">🔊 Hear it</button>' : '';
+  if(S.done){
+    a.innerHTML = hear + `<button class="btn next" id="nextBtn">${S.i === S.deck.length-1 ? '🏆 Finish' : 'Next ▶'}</button>`;
+    $('nextBtn').onclick = nextQ;
+  } else if(S.level === 'pick'){
+    a.innerHTML = hear;
+  } else {
+    a.innerHTML = hear + '<button class="btn check" id="checkBtn">✓ Check</button>';
+    $('checkBtn').onclick = check;
+  }
+  if($('hearBtn')) $('hearBtn').onclick = () => speak(S.it.s);
+}
+
+function addMark(m){
+  if(S.done || S.level !== 'fix') return;
+  if(S.cur < 0) S.cur = 0;
+  const g = S.gaps[S.cur];
+  if(m === 'del') S.gaps[S.cur] = g.slice(0, -1);
+  else if(g.length < 3){
+    if(m === '"'){ let c = 0; for(let i=0;i<S.cur;i++) c += (S.gaps[i].match(/[“”]/g)||[]).length; c += (g.match(/[“”]/g)||[]).length; m = c % 2 ? '”' : '“'; }
+    S.gaps[S.cur] = g + m; sound('tap');
+  }
+  S.bad = null; drawBody();
+}
+
+function tip(k){ S.tips[k] = (S.tips[k] || 0) + 1; return TIPS[k]; }
+
+function check(){
+  if(S.done) return;
+  const it = S.it, L = S.level;
+  let ok = false, hint = '';
+  if(L === 'spot'){
+    if(!S.sel.size){ say('Tap the words the character says first!'); return; }
+    const want = new Set(it.toks.map((t,i) => t.sp ? i : -1).filter(i => i >= 0));
+    const extra = [...S.sel].filter(i => !want.has(i)), miss = [...want].filter(i => !S.sel.has(i));
+    ok = !extra.length && !miss.length;
+    if(!ok){ S.wrongSel = new Set(extra); hint = tip(extra.length ? 'spotTag' : 'spotMiss'); }
+  } else if(L === 'quotes'){
+    if(!S.qset.size){ say('Tap a spot to add a quotation mark first!'); return; }
+    const want = new Set(it.gaps.map((g,i) => /[“”]/.test(g) ? i : -1).filter(i => i >= 0));
+    const extra = [...S.qset].filter(i => !want.has(i)), miss = [...want].filter(i => !S.qset.has(i));
+    ok = !extra.length && !miss.length;
+    if(!ok){ S.bad = new Set(extra); hint = tip(S.qset.size % 2 ? 'pairs' : extra.length ? 'tag' : 'all'); }
+  } else {
+    if(S.gaps.every(g => !g)){ say('Add some marks first!'); return; }
+    const bad = new Set(); let firstBad = -1;
+    it.gaps.forEach((t,i) => { if(t !== S.gaps[i]){ bad.add(i); if(firstBad < 0) firstBad = i; } });
+    ok = !bad.size;
+    if(!ok){ S.bad = bad; hint = tip(fixHint(it.gaps[firstBad], S.gaps[firstBad])) + `  (${bad.size} ${bad.size === 1 ? 'spot needs' : 'spots need'} fixing)`; }
+  }
+  ok ? right() : wrong(hint);
+}
+
+function pickAnswer(k){
+  if(S.done) return;
+  const o = S.opts[k];
+  if(o.ok){ right(); return; }
+  o.tried = true;
+  wrong(tip(o.why));
+}
+
+function right(){
+  const pts = S.tries === 0 ? 2 : 1;
+  S.stars += pts; if(S.tries === 0) S.first++;
+  $('hudStars').textContent = S.stars;
+  S.done = true;
+  const praise = ['Nice!','You got it!','Dialogue detective!','Awesome!','Super!','Great job!'];
+  $('fb').className = 'fb ok';
+  $('fb').textContent = (pts === 2 ? '⭐⭐ ' : '⭐ ') + praise[Math.floor(Math.random()*praise.length)];
+  const b = $('bubble'); b.className = 'bubble'; b.textContent = bubbleText(S.it);
+  sound('good'); drawBody(); drawActs();
+}
+
+function wrong(hint){
+  sound('oops');
+  if(S.tries === 0){
+    S.tries = 1;
+    $('fb').className = 'fb no'; $('fb').textContent = '🤔 Not quite. ' + hint;
+    drawBody();
+  } else {
+    S.done = true;
+    $('fb').className = 'fb no'; $('fb').textContent = '💡 ' + hint + ' Here is how it looks:';
+    const b = $('bubble'); b.className = 'bubble'; b.textContent = bubbleText(S.it);
+    drawBody(); drawActs();
+  }
+}
+
+function nextQ(){
+  if(!S.done) return;
+  S.i++;
+  S.i < S.deck.length ? loadQ() : endGame();
+}
+
+function endGame(){
+  const max = S.deck.length * 2, best = Math.max(getBest(S.level), S.stars);
+  setBest(S.level, best);
+  $('eStars').textContent = S.stars + ' / ' + max;
+  $('eFirst').textContent = S.first + ' / ' + S.deck.length;
+  $('eBest').textContent = best;
+  $('endTitle').textContent = S.first === S.deck.length ? 'Perfect dialogue! 🌟' : S.stars >= max * .7 ? 'Great quoting!' : 'Nice work, keep practicing!';
+  const keys = Object.keys(S.tips).sort((a,b) => S.tips[b] - S.tips[a]).slice(0,3);
+  $('tipsHead').textContent = keys.length ? '📝 Rules to remember' : '🎉 No mistakes this round!';
+  $('tips').innerHTML = keys.length ? keys.map(k => `<li>${esc(TIPS[k])}</li>`).join('') : '<li>Try a harder level next!</li>';
+  showScreen('end');
+  sound('win');
+  if(S.stars >= max * .7) confetti();
+}
+
+function goHome(){ if('speechSynthesis' in window) speechSynthesis.cancel(); renderMenu(); showScreen('start'); }
+
+/* ---------- speech, sound, confetti ---------- */
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[“”]/g,''));
+    u.lang = 'en-US'; u.rate = 0.85;
+    const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang));
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function say(msg){ $('fb').className = 'fb no'; $('fb').textContent = msg; }
+let actx = null;
+function initAudio(){ try{ if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); }catch(e){} }
+function tone(f, start, dur, type){
+  const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + start;
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.14, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sound(k){
+  if(S.muted || !actx) return;
+  try{
+    if(k === 'good'){ tone(660,0,.14); tone(880,.08,.14); tone(1320,.16,.22); }
+    else if(k === 'oops') tone(250,0,.25,'triangle');
+    else if(k === 'tap') tone(520,0,.06);
+    else if(k === 'win') [523,659,784,1047].forEach((f,i) => tone(f, i*.12, .3));
+  }catch(e){}
+}
+function confetti(){
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#f4b63f','#3d9a6c','#e2704f','#7b62b8','#2b5d8a'];
+  for(let i=0;i<70;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%'; p.style.background = cols[i % cols.length];
+    p.style.animationDelay = Math.random()*.6 + 's'; p.style.animationDuration = 1.6 + Math.random()*1.3 + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3600);
+}
+
+/* ---------- controls ---------- */
+$('goBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('homeBtn').onclick = goHome;
+$('quitBtn').onclick = goHome;
+$('rulesBtn1').onclick = $('rulesBtn2').onclick = () => $('rules').classList.add('on');
+$('rulesClose').onclick = () => $('rules').classList.remove('on');
+$('rules').onclick = e => { if(e.target === $('rules')) $('rules').classList.remove('on'); };
+$('muteBtn').onclick = () => { S.muted = !S.muted; $('muteBtn').textContent = S.muted ? '🔇' : '🔊'; };
+document.addEventListener('keydown', e => {
+  if(!$('game').classList.contains('show') || $('rules').classList.contains('on')) return;
+  const k = e.key;
+  if(k === 'Enter'){ e.preventDefault(); S.done ? nextQ() : (S.level !== 'pick' && check()); return; }
+  if(S.level !== 'fix' || S.done) return;
+  const n = S.it.toks.length;
+  if(k === 'ArrowLeft'){ e.preventDefault(); S.cur = Math.max(0, S.cur - 1); drawBody(); }
+  else if(k === 'ArrowRight'){ e.preventDefault(); S.cur = Math.min(n, S.cur + 1); drawBody(); }
+  else if(k === 'Backspace'){ e.preventDefault(); addMark('del'); }
+  else if([',','.','?','!','“','”','"'].indexOf(k) >= 0){ e.preventDefault(); addMark(k); }
+});
+
+renderMenu();
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main Idea Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .sky{background-color:#16263d;background-image:radial-gradient(1.6px 1.6px at 12% 22%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 30% 70%,#fff 50%,transparent 52%),radial-gradient(2px 2px at 48% 18%,#fde9b4 50%,transparent 52%),radial-gradient(1.2px 1.2px at 66% 54%,#fff 50%,transparent 52%),radial-gradient(1.6px 1.6px at 84% 30%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 90% 80%,#fde9b4 50%,transparent 52%),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent 52%);color:#fff}
+  .hero{display:flex;align-items:center;gap:20px;border-radius:var(--r);padding:22px 24px}
+  .hero h1{font-size:30px}
+  .hero p{margin:6px 0 10px;color:#d7e2ee;font-weight:700;max-width:52ch}
+  .tally{display:flex;gap:10px;flex-wrap:wrap}
+  .tally span{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font-weight:800;font-size:15px}
+  .hero-art{width:78px;flex:none;animation:bob 2.6s ease-in-out infinite}
+  .hero-art svg,.rocket svg{width:100%;display:block;overflow:visible}
+  .grid-m{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}
+  .tile{background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;border:3px solid transparent}
+  .tile:hover{transform:translateY(-2px)}
+  .tile .ic{font-size:32px;line-height:1.2}
+  .tile b{font-size:17px;line-height:1.2}
+  .tile small{font-weight:800;color:var(--muted);font-size:14px}
+  .tile small i{font-style:normal;color:#c9c1b0}
+  .tile.next{border-color:var(--yellow);background:var(--yellow-soft)}
+  .tile.done{background:var(--green-soft)}
+  .play{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .stepchip{background:#16263d;color:#fff;font-weight:800;border-radius:999px;padding:6px 16px;font-size:15px}
+  .art-head{display:flex;align-items:center;gap:12px}
+  .art-head .ic{font-size:34px}
+  .art-head h2{font-size:24px;flex:1}
+  .text{font-size:19px;line-height:1.8;margin:12px 0 0;max-width:64ch}
+  .text p{margin:0 0 12px}
+  .text mark{background:var(--yellow-soft);color:inherit;border-radius:5px;box-shadow:0 0 0 2px var(--yellow);padding:0 2px}
+  .task{margin-top:6px;border-top:2px dashed var(--line);padding-top:14px}
+  .q{font-size:21px}
+  .tip{margin:4px 0 0;font-weight:700;color:var(--muted)}
+  .opts{display:grid;gap:10px;margin-top:12px}
+  .opt{text-align:left;background:var(--blue-soft);color:var(--blue-dk);font-weight:800;font-size:17px;line-height:1.35;padding:14px 16px;border-radius:14px;border:3px solid transparent}
+  .opt:hover:not(:disabled){border-color:var(--blue)}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:var(--green);color:#fff}
+  .opt.no{background:#f1ece2;color:#9a9284;text-decoration:line-through}
+  .say{margin-top:12px;font-weight:800;border-radius:14px;padding:10px 14px}
+  .say:empty{display:none}
+  .say.bad{background:var(--coral-soft);color:#8f3f27}
+  .say.good{background:var(--green-soft);color:#24684a}
+  .pad{border-radius:var(--r);padding:16px;position:sticky;top:64px;overflow:hidden}
+  .mi{background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.35);border-radius:14px;padding:8px 12px;font-weight:800;font-size:15px;line-height:1.3;margin-bottom:8px}
+  .mi span{display:block;font-size:12px;color:#aebdcc;margin-bottom:2px}
+  .mi.on{background:var(--yellow);border:2px solid var(--yellow);color:var(--blue-dk)}
+  .mi.on span{color:#7a5a12}
+  .launch{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:16px;height:210px;margin-top:6px}
+  .rocket{width:86px}
+  .rocket .win{transition:fill .4s}
+  .rocket.lit .win{fill:#f4b63f}
+  .flame{opacity:0;transform-origin:60px 168px}
+  .rocket.ready .flame{opacity:.55;animation:flick .18s infinite alternate}
+  .rocket.go .flame{opacity:1;animation:flick .1s infinite alternate}
+  .rocket.go{animation:lift 2.2s cubic-bezier(.55,0,.8,.4) forwards}
+  @keyframes flick{to{transform:scaleY(1.3)}}
+  @keyframes lift{0%,12%{transform:translate(0,0)}4%,8%{transform:translate(-2px,2px)}100%{transform:translate(0,-560px)}}
+  .tanks{display:flex;gap:7px;align-items:flex-end;padding-bottom:4px}
+  .tank{width:24px;height:104px;border-radius:12px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.4);position:relative;overflow:hidden}
+  .tank i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f4b63f,#e2704f);transition:height .8s ease-out}
+  .tank.full i{height:100%}
+  .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-size:96px;font-weight:700;color:var(--yellow);pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .ground{height:10px;border-radius:999px;background:#2e4462}
+  .status{text-align:center;font-weight:800;margin-top:10px}
+  .launch-btn{width:100%;margin-top:12px;background:var(--yellow);color:var(--blue-dk);font-size:21px}
+  @media (prefers-reduced-motion:reduce){ .rocket.go{animation:none;opacity:0;transition:opacity .6s} .hero-art,.rocket .flame{animation:none} }
+  @media (max-width:760px){
+    .hero{flex-direction:column;text-align:center}
+    .tally{justify-content:center}
+    .grid-m{grid-template-columns:1fr 1fr}
+    .play{grid-template-columns:1fr}
+    .pad{position:static}
+    .launch{height:190px}
+    .text{font-size:18px}
+  }
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🚀 Main Idea Mission Control</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/kit.js"></script>
+<script>
+  /* Main Idea Mission Control — informational passages (about 550–700L).
+     Each mission has 3 checks that fill the rocket's fuel tanks:
+       1. TOPIC (who or what is it about?)   2. MAIN IDEA   3. a KEY DETAIL that supports the main idea.
+     "mark" is a sentence from the passage that gets highlighted once the main idea is found. */
+  const MISSIONS = [
+    {ic:'🐝', title:'Busy Honeybees',
+     text:['Honeybees work hard every day to keep their hive alive. Each bee has a job to do. Some bees fly from flower to flower to collect a sweet liquid called nectar. Back at the hive, other bees turn the nectar into honey and store it in wax cells.',
+           'Some bees clean the hive, and some guard the door from enemies. The queen bee has an important job too. She lays up to 2,000 eggs in a single day! When all the bees do their jobs, the hive stays strong and healthy.'],
+     mark:'When all the bees do their jobs, the hive stays strong and healthy.',
+     topic:['Honeybees','Flowers','Queens'],
+     main:['Honeybees each do a job to keep their hive alive and strong.','Flowers make a sweet liquid called nectar.','Bees are insects that can sting people.'],
+     detail:['Some bees guard the door of the hive from enemies.','Many flowers are yellow and purple.','Honey tastes good on toast.']},
+    {ic:'🐿️', title:'Prairie Dog Towns',
+     text:['Prairie dogs are not really dogs at all. They are small, furry animals in the squirrel family. They live on the grasslands of South Dakota and other western states. Prairie dogs dig long tunnels under the ground with many rooms.',
+           'A group of tunnels is called a town, and some towns are home to hundreds of prairie dogs. Prairie dogs are great at keeping each other safe. When one sees a hawk or a coyote, it barks a warning call. Then everyone dives into the tunnels to hide!'],
+     mark:'Prairie dogs are great at keeping each other safe.',
+     topic:['Prairie dogs','Hawks','Squirrels'],
+     main:['Prairie dogs live together in underground towns and keep each other safe.','Hawks and coyotes like to hunt in the grass.','Squirrels live in tall trees.'],
+     detail:['A prairie dog barks a warning call when it sees danger.','The grass on the prairie is very tall.','South Dakota has cold winters.']},
+    {ic:'🌋', title:'Mighty Volcanoes',
+     text:['Deep under the ground, it is so hot that some rock melts. This hot, melted rock is called magma. Sometimes magma pushes up through a crack in the Earth. When it bursts out, we call it a volcano.',
+           'Once magma comes out of the ground, it is called lava. Lava can be hotter than 2,000 degrees! As lava cools, it hardens into new rock. Over many years, eruptions can build mountains and even make new islands, like the islands of Hawaii.'],
+     mark:'Over many years, eruptions can build mountains and even make new islands',
+     topic:['Volcanoes','Hawaii','Cracks'],
+     main:['Volcanoes form when melted rock bursts out, and they can build new land.','Hawaii is a fun place for a vacation.','Rocks can be smooth or bumpy.'],
+     detail:['As lava cools, it hardens into new rock.','Some people like to hike up mountains.','The ocean is very deep.']},
+    {ic:'🌕', title:'Our Moon',
+     text:['The Moon is Earth\'s closest neighbor in space. It travels all the way around Earth about once every month. The Moon does not make its own light. It looks bright because sunlight bounces off of it.',
+           'As the Moon moves, we see different amounts of its sunny side. That is why the Moon seems to change shape. We call these shapes phases. Sometimes we see a full, round Moon, and other times we only see a thin sliver.'],
+     mark:'That is why the Moon seems to change shape.',
+     topic:['The Moon','The Sun','Stars'],
+     main:['The Moon seems to change shape because we see different amounts of its sunny side.','The Sun is a giant star.','Space is very dark and cold.'],
+     detail:['The Moon looks bright because sunlight bounces off of it.','Astronauts wear big space suits.','Stars twinkle at night.']},
+    {ic:'🦬', title:'Bison on the Plains',
+     text:['Long ago, millions of bison roamed across the Great Plains. Bison are the largest land animals in North America. A grown male can weigh about 2,000 pounds, as much as a small car!',
+           'For many Plains Indian nations, the bison was very important. People used almost every part of it. The meat was food, the hides became clothing and tipi covers, and the bones were made into tools. Today, you can still see herds of bison in Custer State Park.'],
+     mark:'For many Plains Indian nations, the bison was very important.',
+     topic:['Bison','Cars','Tools'],
+     main:['Bison were very important to Plains Indian nations, who used almost every part of them.','Cars can weigh a lot.','Custer State Park has many hiking trails.'],
+     detail:['Bison hides became clothing and tipi covers.','The Great Plains are flat.','Some animals sleep all winter.']},
+    {ic:'🐧', title:'Penguin Parents',
+     text:['Emperor penguins live in Antarctica, one of the coldest places on Earth. These penguins have a special way of caring for their eggs. After the mother lays an egg, she goes to the ocean to find food.',
+           'The father stays behind and balances the egg on his feet. A warm flap of skin covers it like a blanket. For about two months, the father does not eat at all! When the chick hatches, the mother returns to help feed the baby.'],
+     mark:'These penguins have a special way of caring for their eggs.',
+     topic:['Emperor penguins','The ocean','Blankets'],
+     main:['Emperor penguin parents take turns caring for their egg and chick.','The ocean has many kinds of fish.','Antarctica is covered in snow.'],
+     detail:['The father balances the egg on his feet to keep it warm.','Seals like to swim.','Ice can be slippery.']},
+    {ic:'♻️', title:'Why We Recycle',
+     text:['Every day, people throw away paper, cans, and plastic bottles. Much of this trash goes to a landfill, where it can sit for hundreds of years. Recycling is a way to give old things a new life.',
+           'When you recycle a can, it can be melted down and turned into a new can. Old paper can become new paper, so fewer trees need to be cut down. Recycling saves energy and keeps our planet cleaner for people and animals.'],
+     mark:'Recycling saves energy and keeps our planet cleaner for people and animals.',
+     topic:['Recycling','Trees','Bottles'],
+     main:['Recycling turns old things into new ones and helps keep our planet clean.','Trees give us shade on hot days.','Plastic bottles come in many colors.'],
+     detail:['Old paper can become new paper, so fewer trees are cut down.','Some cans hold soup.','Landfills are big places.']},
+    {ic:'⛈️', title:'Thunderstorms',
+     text:['On a hot summer day, warm, wet air rises high into the sky. As it rises, it cools and forms tall, puffy clouds. Inside these clouds, tiny bits of ice bump into each other and build up electricity.',
+           'When enough electricity builds up, a giant spark called lightning flashes across the sky. Lightning heats the air so fast that the air explodes with a boom. That sound is thunder! To stay safe, go indoors when you hear thunder.'],
+     mark:'When enough electricity builds up, a giant spark called lightning flashes across the sky.',
+     topic:['Thunderstorms','Summer','Ice'],
+     main:['Thunderstorms make lightning and thunder when electricity builds up in tall clouds.','Summer is the hottest season.','Ice is frozen water.'],
+     detail:['Lightning heats the air so fast that it makes a boom called thunder.','Some people like to swim in the summer.','Clouds can be white or gray.']}
+  ];
+  const STEPS = [
+    {key:'topic',  chip:'Step 1 · Topic',     q:'What is this passage mostly about?',               tip:'Look for the word you see again and again.'},
+    {key:'main',   chip:'Step 2 · Main Idea', q:'What is the main idea of the passage?',            tip:'The main idea tells the most important point about the topic.'},
+    {key:'detail', chip:'Step 3 · Key Detail',q:'Which detail best supports the main idea?',          tip:'A key detail is a fact from the passage that proves the main idea.'}
+  ];
+  const ROCKET = `<svg viewBox="0 0 120 190" aria-hidden="true">
+    <path class="flame" d="M46 150 Q60 196 74 150 Z" fill="#f4b63f"/><path class="flame" d="M52 150 Q60 178 68 150 Z" fill="#e2704f"/>
+    <path d="M60 6 C86 30 92 80 86 140 L34 140 C28 80 34 30 60 6 Z" fill="#eef2f7" stroke="#2e4462" stroke-width="4"/>
+    <circle class="win" cx="60" cy="66" r="15" fill="#8fb3d9" stroke="#2e4462" stroke-width="4"/>
+    <path d="M34 104 L12 148 L36 140 Z M86 104 L108 148 L84 140 Z" fill="#e2704f" stroke="#2e4462" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M44 140 L76 140 L72 152 L48 152 Z" fill="#5f6c7b"/></svg>`;
+
+  const done = () => store.get('mcStars', {});
+  let M = null;
+
+  function menu(){
+    const st = done(), total = Object.values(st).reduce((a, b) => a + b, 0), launched = Object.keys(st).length;
+    const nextIdx = MISSIONS.findIndex((_, i) => !st[i]);
+    $('#app').innerHTML = `
+      <div class="hero sky"><div class="hero-art">${ROCKET}</div>
+        <div><h1>Main Idea Mission Control</h1>
+          <p>Read each passage like a scientist. Find the topic, the main idea, and a key detail to fuel your rocket and launch it into space!</p>
+          <div class="tally"><span>🚀 ${launched} of ${MISSIONS.length} launched</span><span>⭐ ${total} stars</span></div></div></div>
+      <div class="grid-m">${MISSIONS.map((m, i) => `<button class="tile ${st[i] ? 'done' : i === nextIdx ? 'next' : ''}" data-i="${i}">
+          <span class="ic">${m.ic}</span><b>${esc(m.title)}</b>
+          <small>${st[i] ? '⭐'.repeat(st[i]) + '<i>' + '☆'.repeat(3 - st[i]) + '</i>' : i === nextIdx ? 'Next mission!' : 'Mission ' + (i + 1)}</small></button>`).join('')}</div>`;
+    document.querySelectorAll('.tile').forEach(b => b.onclick = () => startMission(+b.dataset.i));
+  }
+
+  function startMission(i){
+    M = {i, m: MISSIONS[i], step: 0, misses: 0, firstTry: 0};
+    drawMission();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function passageHtml(highlight){
+    return M.m.text.map(p => '<p>' + (highlight && p.includes(M.m.mark) ? esc(p).replace(esc(M.m.mark), '<mark>' + esc(M.m.mark) + '</mark>') : esc(p)) + '</p>').join('');
+  }
+
+  function drawMission(){
+    const m = M.m, s = STEPS[Math.min(M.step, 2)], fin = M.step >= 3;
+    const answer = fin ? null : m[s.key][0];
+    const opts = fin ? [] : shuffle(m[s.key]);
+    $('#app').innerHTML = `
+      <div class="topbar"><button class="icon-btn" id="back">← All missions</button><span class="stepchip">${fin ? '✅ Ready for launch' : s.chip}</span></div>
+      <div class="play">
+        <div class="card">
+          <div class="art-head"><span class="ic">${m.ic}</span><h2>${esc(m.title)}</h2>${canSpeak ? '<button class="icon-btn" id="read">🔊 Read to me</button>' : ''}</div>
+          <div class="text">${passageHtml(M.step >= 2)}</div>
+          <div class="task">${fin ? `<div class="say good">🚀 All three tanks are full! Press <b>Launch</b> to blast off.</div>` : `
+            <div class="q">${s.q}</div><p class="tip">💡 ${s.tip}</p>
+            <div class="opts">${opts.map(o => `<button class="opt" data-ok="${o === answer ? 1 : 0}">${esc(o)}</button>`).join('')}</div>
+            <div class="say" id="say"></div>`}</div>
+        </div>
+        <div class="pad sky">
+          ${STEPS.map((st, k) => `<div class="mi ${k < M.step ? 'on' : ''}"><span>${st.chip}</span>${k < M.step ? esc(m[st.key][0]) : '???'}</div>`).join('')}
+          <div class="launch"><div class="rocket ${M.step > 0 ? 'lit' : ''} ${fin ? 'ready' : ''}" id="rocket">${ROCKET}</div>
+            <div class="tanks">${STEPS.map((_, k) => `<div class="tank ${k < M.step ? 'full' : ''}"><i></i></div>`).join('')}</div><div class="cd" id="cd"></div></div>
+          <div class="ground"></div>
+          <div class="status">${fin ? 'Fuel: 100%!' : 'Fuel: ' + Math.round(M.step / 3 * 100) + '%'}</div>
+          ${fin ? '<button class="big-btn launch-btn" id="launch">🚀 Launch!</button>' : ''}
+        </div>
+      </div>`;
+    $('#back').onclick = () => { if(canSpeak) speechSynthesis.cancel(); menu(); };
+    if($('#read')) $('#read').onclick = () => say(m.text.join(' '), 0.9);
+    if($('#launch')) $('#launch').onclick = launch;
+    let tried = false;
+    document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if(b.dataset.ok === '1'){
+        if(!tried) M.firstTry++;
+        b.classList.add('ok'); document.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        sndRight();
+        $('#say').className = 'say good';
+        $('#say').textContent = ['🎯 Topic locked in! Fuel tank 1 is full.', '🌟 That is the main idea! Look at the highlighted sentence.', '🔥 Great evidence! The last tank is full.'][M.step];
+        setTimeout(() => { M.step++; drawMission(); }, 1400);
+      } else {
+        tried = true; M.misses++;
+        b.disabled = true; b.classList.add('no', 'shake'); sndWrong();
+        $('#say').className = 'say bad';
+        $('#say').textContent = M.step === 1 ? '🤔 That is too small or not in the passage. Which choice tells about the WHOLE passage?'
+          : M.step === 2 ? '🤔 Does that detail come from the passage AND prove the main idea?' : '🤔 Reread the first sentences. What are they telling about?';
+      }
+    });
+  }
+
+  function launch(){
+    if(canSpeak) speechSynthesis.cancel();
+    $('#launch').disabled = true;
+    const cd = $('#cd'); let n = 3;
+    cd.textContent = n; beep([440], .15);
+    const t = setInterval(() => {
+      n--;
+      if(n > 0){ cd.textContent = n; beep([440], .15); return; }
+      clearInterval(t); cd.textContent = '';
+      $('#rocket').classList.add('go'); beep([330, 440, 660, 880], .2);
+      setTimeout(finish, 1900);
+    }, 800);
+  }
+
+  function finish(){
+    const stars = M.firstTry === 3 ? 3 : M.firstTry === 2 ? 2 : 1;
+    const st = done(); st[M.i] = Math.max(st[M.i] || 0, stars); store.set('mcStars', st);
+    const nextIdx = MISSIONS.findIndex((_, i) => !st[i]);
+    $('#app').innerHTML = `<div class="card sky" style="text-align:center;padding:30px">
+        <div style="font-size:60px">🌍🚀✨</div>
+        <h2 style="font-size:30px;margin-top:6px">Mission ${M.i + 1} complete!</h2>
+        <div class="stars-big">${'⭐'.repeat(stars)}${'<i>☆</i>'.repeat(3 - stars)}</div>
+        <p style="color:#d7e2ee;font-weight:700;max-width:52ch;margin:10px auto 0">Main idea: ${esc(M.m.main[0])}</p>
+        <div class="row-btns" style="margin-top:20px"><button class="big-btn soft" id="all">🛰️ All missions</button>
+          ${nextIdx >= 0 ? `<button class="big-btn go" id="nx">Next mission ▶</button>` : '<button class="big-btn go" id="redo">🔁 Play again</button>'}</div>
+      </div>`;
+    $('#all').onclick = menu;
+    if($('#nx')) $('#nx').onclick = () => startMission(nextIdx);
+    if($('#redo')) $('#redo').onclick = () => startMission(M.i);
+    sndWin(); if(stars >= 2) confetti();
+  }
+
+  menu();
+</script>
+</body>
+</html>

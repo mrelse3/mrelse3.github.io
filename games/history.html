@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nolan's History Puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  body{font-family:'Comic Neue',Verdana,serif;font-weight:700;background:#f3ecdc}
+  h1,h2,h3{font-family:'Comic Neue',Verdana,serif;font-weight:700}
+  .hp-head .gic{background:#f6e3b4}
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .lvl{text-align:left;background:var(--card);box-shadow:var(--shadow);border:4px solid transparent;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+  .lvl:hover{transform:translateY(-2px)}
+  .lvl.on{border-color:#b7791f;background:#fff8e6}
+  .lvl .ic{font-size:34px;line-height:1.1}
+  .lvl b{font-size:20px}
+  .lvl small{color:var(--muted);font-size:15px}
+  .lvl em{font-style:normal;font-size:15px;margin-top:4px}
+  .go-btn{display:block;margin:18px auto 0;background:#b7791f;color:#fff;font-size:24px;padding:14px 34px;border-radius:18px;box-shadow:0 5px 0 #8a5a12}
+  .go-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a12}
+  .how{background:#fff8e6;border:2px dashed #e3c27a;border-radius:16px;padding:12px 16px;margin-top:16px;font-size:17px}
+
+  .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .hud .chip{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .hud .sp{flex:1}
+  .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .col h3{font-size:20px;margin-bottom:8px}
+  .events{display:flex;flex-direction:column;gap:10px}
+  .ev{text-align:left;background:#fff;border:3px solid #e8dcc2;border-radius:16px;padding:12px 14px;font-size:19px;line-height:1.3;display:flex;gap:10px;align-items:center}
+  .ev .ei{font-size:28px;flex:none}
+  .ev:hover:not(:disabled){border-color:#b7791f}
+  .ev.sel{border-color:#b7791f;background:#fff1c7;box-shadow:0 0 0 3px #f4d27a}
+  .ev.done{opacity:.35;cursor:default}
+  .line{position:relative;padding-left:26px}
+  .line::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:6px;border-radius:6px;background:#d9c49a}
+  .slot{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px dashed #d9c49a;border-radius:16px;padding:10px 14px;margin-bottom:10px;min-height:64px}
+  .slot::before{content:'';position:absolute;left:-23px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#b7791f;border:3px solid #f3ecdc}
+  .slot .yr{font-family:Fredoka,Verdana,serif;font-size:30px;font-weight:600;color:#8a5a12;min-width:78px}
+  .slot .what{font-size:17px;color:var(--muted)}
+  .slot.ready:hover{border-color:#b7791f;background:#fff8e6}
+  .slot.done{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+  .slot.done .what{color:var(--ink)}
+  .slot.no{border-color:var(--coral);background:var(--coral-soft)}
+  .fact{margin-top:12px;background:#fff;border-radius:16px;padding:12px 16px;border-left:6px solid var(--green);font-size:18px;min-height:52px}
+  .fact.oops{border-left-color:var(--coral)}
+  .end-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
+  .end-list div{background:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:flex-start}
+  .end-list b{font-family:Fredoka,Verdana,serif;font-size:22px;color:#8a5a12;min-width:64px}
+  .end-list small{display:block;color:var(--muted);font-size:15px}
+  @media (max-width:760px){
+    .board{grid-template-columns:1fr}
+    .ev{font-size:17px}
+    .slot .yr{font-size:24px;min-width:64px}
+  }
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🧩 Nolan's History Puzzle</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/kit.js"></script>
+<script>
+  /* Nolan's History Puzzle — the events from the "History Puzzle" tab of your Website Content sheet.
+     To add one: ['Mission name', year, 'icon', 'What happened', 'Field report (fun fact)'] */
+  const EVENTS = [
+    ['Birth of a Nation', 1775, '🔔', 'The American Revolution begins with battles at Lexington and Concord.', 'Minutemen got their name because they could be ready to fight in about a minute.'],
+    ['Birth of a Nation', 1776, '📜', 'America declares independence from Britain.', 'This is why we celebrate the Fourth of July with fireworks every year.'],
+    ['Birth of a Nation', 1781, '⚓', 'American and French armies win the Battle of Yorktown.', 'France sent soldiers and ships to help. After Yorktown, Britain was ready to give up the war.'],
+    ['Birth of a Nation', 1812, '🎵', 'The War of 1812 begins between America and Britain.', 'During this war, a man watched a battle at a fort and wrote "The Star-Spangled Banner."'],
+    ['Birth of a Nation', 1861, '⚔️', 'The Civil War begins between the North and the South.', 'The North was called the Union. The South was called the Confederacy.'],
+    ['Birth of a Nation', 1863, '🏳️', 'The Battle of Gettysburg is fought in Pennsylvania.', 'It lasted three days and was the biggest battle ever fought in North America.'],
+    ['Birth of a Nation', 1865, '🕊️', 'The Civil War ends and slavery is ended in the United States.', 'The 13th Amendment to the Constitution made slavery against the law everywhere in the country.'],
+    ['A New Century', 1869, '🚂', 'The first railroad across the whole country is finished.', 'Workers hammered in a golden spike in Utah to connect the two tracks.'],
+    ['A New Century', 1898, '🌴', 'America fights the Spanish-American War.', 'The war lasted less than four months.'],
+    ['A New Century', 1903, '✈️', 'The Wright brothers fly the first airplane.', 'The very first flight lasted only 12 seconds!'],
+    ['A New Century', 1912, '🧊', 'The Titanic hits an iceberg and sinks.', 'It sank on its very first trip across the Atlantic Ocean.'],
+    ['A New Century', 1914, '🚢', 'The Panama Canal opens.', 'Ships no longer had to sail all the way around South America to get from one ocean to the other.'],
+    ['A New Century', 1927, '🛩️', 'Charles Lindbergh flies alone, nonstop, across the Atlantic Ocean.', 'His plane was called the Spirit of St. Louis, and the flight took about 33 hours.'],
+    ['The Great War', 1914, '🪖', 'World War I begins in Europe.', 'People at the time called it "the Great War."'],
+    ['The Great War', 1915, '🌊', 'A German submarine sinks the passenger ship Lusitania.', 'Over 100 Americans were on board, and it pushed America closer to joining the war.'],
+    ['The Great War', 1917, '🇺🇸', 'America joins World War I.', 'American soldiers in this war were nicknamed "doughboys."'],
+    ['The Great War', 1918, '🎖️', 'The fighting in World War I stops on November 11.', 'November 11 is now Veterans Day, when we thank everyone who has served.'],
+    ['The Great War', 1919, '✍️', 'The Treaty of Versailles is signed, officially ending the war with Germany.', 'A treaty is a written promise between countries.'],
+    ['The Great War', 1921, '💂', 'The Tomb of the Unknown Soldier is placed at Arlington National Cemetery.', 'Soldiers guard the tomb every minute of every day, even in snowstorms.'],
+    ['World War II', 1939, '🌍', 'World War II begins when Germany invades Poland.', 'More countries fought in World War II than in any other war in history.'],
+    ['World War II', 1940, '📡', 'British pilots defend their country in the Battle of Britain.', 'Radar helped British pilots find enemy planes before they arrived.'],
+    ['World War II', 1941, '⚓', 'Pearl Harbor in Hawaii is attacked, and America joins World War II.', 'The USS Arizona Memorial now sits right on top of the sunken battleship.'],
+    ['World War II', 1942, '🔐', 'The U.S. Navy wins the Battle of Midway in the Pacific Ocean.', "American codebreakers figured out the enemy's plan ahead of time!"],
+    ['World War II', 1942, '📻', 'Navajo Code Talkers begin sending secret messages for the Marines.', 'Their code, based on the Navajo language, was never broken.'],
+    ['World War II', 1944, '🏖️', 'D-Day: Allied soldiers land on the beaches of Normandy, France.', 'Thousands of ships crossed the English Channel on the same day.'],
+    ['World War II', 1945, '🚩', 'Marines raise the American flag on the island of Iwo Jima.', 'A famous photo of the flag raising was turned into a giant statue near Washington, D.C.'],
+    ['World War II', 1945, '🎉', 'World War II ends.', 'People celebrated in the streets all across America.'],
+    ['Cold War', 1948, '🍬', 'The Berlin Airlift: planes fly food and supplies into the city of Berlin.', 'One pilot, the "Candy Bomber," dropped candy to kids using tiny parachutes.'],
+    ['Cold War', 1950, '🛡️', 'The Korean War begins.', 'America and many other countries helped defend South Korea.'],
+    ['Cold War', 1957, '🛰️', 'The Soviet Union launches Sputnik, the first satellite in space.', 'Sputnik was about the size of a beach ball, and it started the Space Race.'],
+    ['Cold War', 1961, '🧱', 'The Berlin Wall is built, splitting the city of Berlin in two.', 'Families on different sides of the wall could not visit each other.'],
+    ['Cold War', 1962, '🌐', 'John Glenn becomes the first American to orbit the Earth.', 'He circled the whole Earth three times in less than five hours.'],
+    ['Cold War', 1965, '🚁', 'American combat troops are sent to fight in the Vietnam War.', 'The Vietnam Veterans Memorial in Washington, D.C. is a long black wall with the names of Americans who died in the war.'],
+    ['Cold War', 1969, '🌕', 'Astronauts land on the Moon for the first time.', 'Neil Armstrong was the first person to walk on the Moon.'],
+    ['Cold War', 1973, '🏠', 'The last American combat troops leave Vietnam.', 'Many Vietnam veterans still live in towns all across America today.'],
+    ['Modern Missions', 1989, '🔨', 'The Berlin Wall comes down.', 'People chipped off pieces of the wall to keep as souvenirs.'],
+    ['Modern Missions', 1991, '🏜️', 'Operation Desert Storm frees the country of Kuwait.', 'The ground fighting lasted only about 100 hours.'],
+    ['Modern Missions', 1991, '🗺️', 'The Soviet Union breaks apart, ending the Cold War.', 'It split into 15 different countries.'],
+    ['Modern Missions', 1998, '🚀', 'The first piece of the International Space Station is launched.', 'Astronauts have lived on the space station without a break since the year 2000.'],
+    ['Modern Missions', 2001, '🚒', 'On September 11, terrorists attack the United States, and firefighters and police rush in to help.', 'Every September 11, Americans remember the people who were lost and the heroes who helped.'],
+    ['Modern Missions', 2004, '🏛️', 'The National World War II Memorial opens in Washington, D.C.', 'It honors the 16 million Americans who served in World War II.']
+  ];
+  const MISSION_ICONS = {'Birth of a Nation':'🦅', 'A New Century':'🚂', 'The Great War':'🪖', 'World War II':'🌍', 'Cold War':'🛰️', 'Modern Missions':'🚀'};
+  const LEVELS = {};
+  EVENTS.forEach(([m]) => { if(!LEVELS[m]) LEVELS[m] = {ic: MISSION_ICONS[m] || '📜', name: m, desc: ''}; });
+  Object.keys(LEVELS).forEach(m => { const ys = EVENTS.filter(e => e[0] === m).map(e => e[1]); LEVELS[m].desc = Math.min(...ys) + ' to ' + Math.max(...ys); });
+  LEVELS.mix = {ic:'🎲', name:'Mix It Up', desc:'Events from every mission', badge:'Challenge'};
+  const eventsFor = level => EVENTS.filter(e => level === 'mix' || e[0] === level).map(e => e.slice(1));
+
+  const PER_ROUND = 5;
+
+  const G = {level: store.get('hpLevel', 'Birth of a Nation'), cards: [], sel: null, tries: {}, stars: 0, first: 0, matched: 0};
+  const best = k => store.get('hpBest_' + k, 0);
+
+  function menu(){
+    if(!LEVELS[G.level]) G.level = Object.keys(LEVELS)[0];
+    $('#app').innerHTML = `
+      <div class="game-head hp-head"><div class="gic">🧩</div>
+        <div><h1>Nolan's History Puzzle</h1><p>Pick a mission and match each event to the year it happened!</p></div></div>
+      <div class="levels">${Object.keys(LEVELS).map(k => { const L = LEVELS[k];
+        return `<button class="lvl ${G.level === k ? 'on' : ''}" data-k="${k}"><span class="ic">${L.ic}</span><b>${L.name}</b><small>${L.desc}</small>
+          ${L.badge ? `<small style="color:var(--coral)">${L.badge}</small>` : ''}<em>Best: ⭐ ${best(k)} of ${PER_ROUND * 2}</em></button>`; }).join('')}</div>
+      <div class="how">👆 Tap an event, then tap the year on the timeline where it belongs.<br>⭐⭐ for a first-try match, ⭐ if it takes two tries. Every match unlocks a fun fact!</div>
+      <button class="go-btn" id="go">🧩 Start the Puzzle</button>`;
+    document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { G.level = b.dataset.k; store.set('hpLevel', G.level); menu(); });
+    $('#go').onclick = start;
+  }
+
+  function pickCards(level){
+    if(!LEVELS[level]) level = G.level = Object.keys(LEVELS)[0];
+    const pool = shuffle(eventsFor(level));
+    const used = new Set(), out = [];
+    for(const e of pool){ if(out.length >= PER_ROUND) break; if(!used.has(e[0])){ used.add(e[0]); out.push(e); } }
+    return out.map(([year, icon, text, fact], i) => ({id: i, year, icon, text, fact, done: false}));
+  }
+
+  function start(){
+    Object.assign(G, {cards: pickCards(G.level), sel: null, tries: {}, stars: 0, first: 0, matched: 0});
+    G.order = shuffle(G.cards.map(c => c.id));
+    draw();
+  }
+
+  function draw(factHtml, oops){
+    const years = G.cards.slice().sort((a, b) => a.year - b.year);
+    const L = LEVELS[G.level];
+    $('#app').innerHTML = `
+      <div class="hud"><span class="chip">${L.ic} ${L.name}</span><span class="chip">${G.matched} of ${G.cards.length} matched</span><span class="sp"></span>
+        <span class="chip">⭐ ${G.stars}</span><button class="icon-btn" id="snd">${SOUND.on ? '🔊' : '🔇'}</button><button class="icon-btn" id="quit">🏠 Levels</button></div>
+      <div class="board">
+        <div class="col"><h3>📜 Events</h3><div class="events">${G.order.map(id => { const c = G.cards[id];
+          return `<button class="ev ${c.done ? 'done' : ''} ${G.sel === id ? 'sel' : ''}" data-id="${id}" ${c.done ? 'disabled' : ''}><span class="ei">${c.icon}</span><span>${esc(c.text)}</span></button>`; }).join('')}</div></div>
+        <div class="col"><h3>🕰️ Timeline</h3><div class="line">${years.map(c =>
+          `<button class="slot ${c.done ? 'done' : G.sel !== null ? 'ready' : ''}" data-year="${c.year}" ${c.done ? 'disabled' : ''}>
+            <span class="yr">${c.year}</span><span class="what">${c.done ? c.icon + ' ' + esc(c.text) : 'Which event goes here?'}</span></button>`).join('')}</div></div>
+      </div>
+      <div class="fact ${oops ? 'oops' : ''}">${factHtml || (G.sel === null ? '👆 Tap an event to pick it up.' : '👉 Now tap the year where it belongs.')}</div>`;
+    document.querySelectorAll('.ev').forEach(b => b.onclick = () => { G.sel = +b.dataset.id; draw(); });
+    document.querySelectorAll('.slot').forEach(b => b.onclick = () => place(+b.dataset.year, b));
+    $('#quit').onclick = menu;
+    $('#snd').onclick = () => { SOUND.toggle(); draw(factHtml, oops); };
+  }
+
+  function place(year, el){
+    if(G.sel === null){ draw('👆 Pick an event first, then tap its year.', true); return; }
+    const c = G.cards[G.sel];
+    if(c.year === year){
+      const first = !G.tries[c.id];
+      G.stars += first ? 2 : 1; if(first) G.first++;
+      c.done = true; G.matched++; G.sel = null;
+      sndRight();
+      if(G.matched === G.cards.length){ setTimeout(finish, 900); }
+      draw(`✅ <b>${year}: ${esc(c.text)}.</b><br>💡 ${esc(c.fact)}`);
+    } else {
+      G.tries[c.id] = (G.tries[c.id] || 0) + 1;
+      sndWrong();
+      el.classList.add('no', 'shake');
+      const hint = year < c.year ? `It happened <b>after</b> ${year}.` : `It happened <b>before</b> ${year}.`;
+      setTimeout(() => draw(`🤔 Not quite! ${hint} Try another year.`, true), 450);
+    }
+  }
+
+  function finish(){
+    const max = G.cards.length * 2, b = Math.max(best(G.level), G.stars);
+    store.set('hpBest_' + G.level, b);
+    const rows = G.cards.slice().sort((x, y) => x.year - y.year)
+      .map(c => `<div><b>${c.year}</b><span>${c.icon} ${esc(c.text)}<small>${esc(c.fact)}</small></span></div>`).join('');
+    const stars = G.stars >= max * .9 ? 3 : G.stars >= max * .7 ? 2 : 1;
+    $('#app').innerHTML = `<div class="card" style="text-align:center">
+        <div class="eyebrow">Puzzle complete!</div>
+        <div class="stars-big">${'⭐'.repeat(stars)}${'<i>☆</i>'.repeat(3 - stars)}</div>
+        <h2 style="font-size:28px">${G.first === G.cards.length ? 'History expert! Every match on the first try!' : 'Great history detective work!'}</h2>
+        <p class="muted" style="margin:6px 0 0">${G.stars} of ${max} stars · Best on this level: ${b}</p>
+        <h3 style="margin-top:18px">🕰️ Your timeline</h3>
+        <div class="end-list">${rows}</div>
+        <div class="row-btns" style="margin-top:20px"><button class="big-btn soft" id="lv">🏠 Pick a level</button><button class="big-btn go" id="again">🔁 New puzzle</button></div>
+      </div>`;
+    $('#lv').onclick = menu; $('#again').onclick = start;
+    sndWin(); if(stars >= 2) confetti();
+  }
+
+  menu();
+</script>
+</body>
+</html>

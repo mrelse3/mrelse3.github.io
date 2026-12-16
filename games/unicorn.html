@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artemis's Unicorn Catch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2462;--pink:#ff5fa8;--mint:#23a585;--gold:#ffc93c;--violet:#7b5cf0;}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'ABeeZee',Verdana,serif;color:var(--ink);background:linear-gradient(180deg,#5b4fd6 0%,#a98cf5 50%,#ffc4e6 100%);min-height:100vh;}
+.wrap{max-width:920px;margin:0 auto;padding:16px;}
+.screen{display:none}.screen.show{display:block}
+.title{text-align:center;color:#fff;margin:6px 0 2px;font-size:clamp(28px,5vw,46px);font-weight:normal;text-shadow:0 3px 0 rgba(59,36,98,.35);}
+.subtitle{text-align:center;color:#fff;font-size:20px;margin:0 0 18px;}
+.bigUni{text-align:center;font-size:90px;line-height:1;animation:bob 2s ease-in-out infinite;}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.panel{background:rgba(255,255,255,.93);border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(59,36,98,.25);margin-bottom:14px;}
+.panel h2{margin:0 0 12px;font-size:22px;font-weight:normal;}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.levelBtn{font-family:inherit;color:var(--ink);border:4px solid transparent;border-radius:18px;padding:16px;text-align:left;cursor:pointer;font-size:18px;background:#f3eeff;transition:transform .1s;}
+.levelBtn:hover{transform:translateY(-2px)}
+.levelBtn.sel{border-color:var(--violet);background:#e6dcff}
+.levelBtn .ic{font-size:34px;display:block}
+.levelBtn .nm{font-size:22px;display:block;margin:4px 0}
+.levelBtn .ds{font-size:16px;opacity:.85}
+.levelBtn .badge{display:inline-block;margin-top:6px;font-size:14px;background:var(--pink);color:#fff;border-radius:999px;padding:2px 10px}
+.best{display:block;font-size:14px;margin-top:6px;opacity:.8}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{font-family:inherit;font-size:18px;border:3px solid transparent;border-radius:999px;padding:10px 18px;background:#f3eeff;color:var(--ink);cursor:pointer}
+.pill.sel{border-color:var(--violet);background:#e6dcff}
+.go{display:block;width:100%;font-family:inherit;font-size:28px;color:#fff;background:linear-gradient(90deg,#ff5fa8,#ff9a3c,#f2b705,#2fbf8f,#4a9bff,#9a72ff);border:none;border-radius:20px;padding:16px;cursor:pointer;box-shadow:0 6px 0 rgba(59,36,98,.3);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(59,36,98,.3)}
+.how{font-size:17px;line-height:1.6;margin:0}
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#fff;font-size:18px;margin-bottom:10px}
+.hud .spacer{flex:1}
+.chip{background:rgba(255,255,255,.25);border-radius:999px;padding:6px 14px}
+.iconBtn{font-family:inherit;font-size:18px;border:none;border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.9);color:var(--ink);cursor:pointer}
+.bar{height:12px;border-radius:999px;background:rgba(255,255,255,.35);overflow:hidden;margin-bottom:10px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,#ff5fa8,#ffd23c,#4fd1a5,#5aa9ff,#a17cff);transition:width .3s}
+.qcard{background:#fff;border-radius:22px;padding:12px 16px;text-align:center;box-shadow:0 8px 24px rgba(59,36,98,.25);margin-bottom:10px}
+.tag{display:inline-block;color:#fff;border-radius:999px;padding:3px 14px;font-size:16px}
+.tag.x{background:var(--pink)}.tag.d{background:var(--mint)}.tag.r{background:var(--violet)}
+.q{font-size:clamp(40px,8vw,64px);line-height:1.15;margin:4px 0}
+.msg{min-height:28px;font-size:19px}
+.sky{position:relative;height:min(58vh,460px);min-height:320px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#8ec5ff 0%,#c9e4ff 60%,#ffe3f3 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.6);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+.laneLine{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed rgba(255,255,255,.65)}
+.cloud{position:absolute;left:0;font-size:60px;opacity:.85;animation:drift linear infinite;pointer-events:none}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(1100px)}}
+.ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,#7fe08a,#46b85a);font-size:22px;letter-spacing:28px;padding:8px 0 0 12px;white-space:nowrap;overflow:hidden;pointer-events:none}
+.uni{position:absolute;bottom:30px;left:0;width:100px;height:100px;font-size:84px;line-height:100px;text-align:center;transition:left .18s ease-out;z-index:3;pointer-events:none}
+.uni.shake{animation:shake .4s}
+@keyframes shake{20%{margin-left:-10px}40%{margin-left:10px}60%{margin-left:-6px}80%{margin-left:6px}}
+.orb{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--ink);background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ffe58a 30%,#ffc93c 70%,#f5a623 100%);border:4px solid #fff;box-shadow:0 0 18px rgba(255,214,90,.9);z-index:2;pointer-events:none}
+.orb::after{content:'✦';position:absolute;top:-6px;right:2px;font-size:18px;color:#fff}
+.spark{position:absolute;font-size:24px;pointer-events:none;z-index:4;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+.controls{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
+.arrow{font-family:inherit;font-size:34px;width:110px;height:64px;border:none;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(59,36,98,.3);cursor:pointer}
+.arrow:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(59,36,98,.3)}
+.ctrlHelp{align-self:center;color:#fff;font-size:16px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat{background:#f3eeff;border-radius:16px;padding:12px;text-align:center;font-size:17px}
+.stat b{display:block;font-weight:normal;font-size:36px}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:#ffe3f1;border-radius:12px;padding:8px 12px;font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .go{flex:1;min-width:220px}
+.go.alt{background:#fff;color:var(--ink);text-shadow:none}
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🦄 Artemis's Unicorn Catch</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<div class="wrap">
+
+  <div id="start" class="screen show">
+    <div class="bigUni">🦄</div>
+    <h1 class="title">Artemis's Unicorn Catch</h1>
+    <p class="subtitle">Move the unicorn to catch the star with the right answer!</p>
+    <div class="panel"><h2>1. Pick your level</h2><div class="levels" id="levels"></div></div>
+    <div class="panel"><h2>2. Pick your speed</h2><div class="pills" id="speeds"></div></div>
+    <div class="panel">
+      <p class="how">⬅️ ➡️ Use the arrow keys, the big buttons, or tap a lane to move your unicorn.<br>
+      ✖️ Every multiplication fact is followed by its ➗ division partner from the same fact family.<br>
+      ⭐ Catch the right star on the first try for 2 stars!</p>
+    </div>
+    <button class="go" id="goBtn">🦄 Start Catching!</button>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="hud">
+      <span class="chip" id="hudLevel"></span>
+      <span class="chip" id="hudCount"></span>
+      <span class="spacer"></span>
+      <span class="chip">⭐ <span id="hudStars">0</span></span>
+      <button class="iconBtn" id="muteBtn" title="Sound on/off">🔊</button>
+      <button class="iconBtn" id="quitBtn" title="Back to levels">🏠</button>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="qcard">
+      <span class="tag x" id="qTag">✖️ Multiplication</span>
+      <div class="q" id="qText"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="sky" id="sky">
+      <div class="laneLine" style="left:33.333%"></div>
+      <div class="laneLine" style="left:66.666%"></div>
+      <div class="cloud" style="top:20px;animation-duration:38s">☁️</div>
+      <div class="cloud" style="top:110px;animation-duration:52s;animation-delay:-20s">☁️</div>
+      <div class="cloud" style="top:190px;animation-duration:45s;animation-delay:-35s;font-size:44px">☁️</div>
+      <div class="ground">🌸🌼🌸🌼🌸🌼🌸🌼🌸🌼🌸🌼🌸🌼🌸🌼🌸🌼</div>
+      <div class="uni" id="uni">🦄</div>
+    </div>
+    <div class="controls">
+      <button class="arrow" id="leftBtn">◀</button>
+      <div class="ctrlHelp">Arrow keys or tap a lane</div>
+      <button class="arrow" id="rightBtn">▶</button>
+    </div>
+  </div>
+
+  <div id="end" class="screen">
+    <div class="bigUni">🦄</div>
+    <h1 class="title" id="endTitle"></h1>
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><b id="eStars"></b>stars caught</div>
+        <div class="stat"><b id="eFirst"></b>first-try catches</div>
+        <div class="stat"><b id="eBest"></b>best stars on this level</div>
+      </div>
+    </div>
+    <div class="panel"><h2 id="practiceHead"></h2><div class="facts" id="eFacts"></div></div>
+    <div class="row">
+      <button class="go" id="againBtn">🔁 Play Again</button>
+      <button class="go alt" id="homeBtn">🏠 Pick a Level</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LEVELS = {
+  meadow:    { icon:'🌼', name:'Meadow',        desc:'Facts of 1, 2, 5, and 10',        facts:[1,2,5,10] },
+  rainbow:   { icon:'🌈', name:'Rainbow',       desc:'Facts of 3 and 4',                facts:[3,4], badge:'Advanced' },
+  starlight: { icon:'🌟', name:'Starlight Mix', desc:'All facts: 1, 2, 3, 4, 5, and 10', facts:[1,2,3,4,5,10], badge:'Challenge' }
+};
+const SPEEDS = {
+  gentle: { name:'🐢 Gentle', px:55 },
+  gallop: { name:'🦄 Gallop', px:80 },
+  zoom:   { name:'🚀 Zoom',   px:110 }
+};
+const ORB = 84, UNI = 100, UNI_BOTTOM = 30, FAMILIES = 10;
+
+const S = { level:'meadow', speed:'gentle', queue:[], idx:0, mainLen:FAMILIES*2, stars:0, firstTry:0, fixed:0,
+            missed:[], retryAdded:false, lane:1, orbs:[], mode:'idle', muted:false, last:0, q:null, timer:null };
+
+const $ = id => document.getElementById(id);
+const sky = $('sky'), uni = $('uni');
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function getBest(k){ try{ return parseInt(localStorage.getItem('auc_best_'+k)||'0',10)||0; }catch(e){ return 0; } }
+function setBest(k,v){ try{ localStorage.setItem('auc_best_'+k,String(v)); }catch(e){} }
+
+function showScreen(id){
+  ['start','game','end'].forEach(s => $(s).classList.toggle('show', s===id));
+}
+
+function renderMenu(){
+  const lv = $('levels'); lv.innerHTML = '';
+  Object.keys(LEVELS).forEach(k => {
+    const L = LEVELS[k];
+    const b = document.createElement('button');
+    b.className = 'levelBtn' + (S.level===k ? ' sel' : '');
+    b.innerHTML = '<span class="ic">'+L.icon+'</span><span class="nm">'+L.name+'</span><span class="ds">'+L.desc+'</span>' +
+      (L.badge ? '<br><span class="badge">'+L.badge+'</span>' : '') +
+      '<span class="best">Best: ⭐ '+getBest(k)+'</span>';
+    b.onclick = () => { S.level = k; renderMenu(); };
+    lv.appendChild(b);
+  });
+  const sp = $('speeds'); sp.innerHTML = '';
+  Object.keys(SPEEDS).forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (S.speed===k ? ' sel' : '');
+    b.textContent = SPEEDS[k].name;
+    b.onclick = () => { S.speed = k; renderMenu(); };
+    sp.appendChild(b);
+  });
+}
+
+// Each fact family = one multiplication fact followed by its division partner.
+function buildRound(key){
+  const facts = LEVELS[key].facts, used = {}, fams = [];
+  let guard = 0;
+  while(fams.length < FAMILIES && guard < 1000){
+    guard++;
+    const f = pick(facts), n = 1 + Math.floor(Math.random()*10), k = f+'-'+n;
+    if(used[k]) continue;
+    used[k] = true; fams.push({ f:f, n:n });
+  }
+  const q = [];
+  fams.forEach(fm => {
+    const p = fm.f * fm.n, flip = Math.random() < 0.5;
+    const a = flip ? fm.n : fm.f, b = flip ? fm.f : fm.n;
+    q.push({ type:'x', a:a, b:b, answer:p, text:a+' × '+b, fam:fm });
+    q.push({ type:'d', dividend:p, divisor:fm.f, answer:fm.n, text:p+' ÷ '+fm.f, fam:fm });
+  });
+  return q;
+}
+
+function makeChoices(q){
+  const ans = q.answer;
+  let c = q.type==='x'
+    ? [ans+q.a, ans-q.a, ans+q.b, ans-q.b, ans+1, ans-1, ans+10, ans-10]
+    : [ans+1, ans-1, ans+2, ans-2, q.divisor, ans+10, ans*2];
+  c = shuffle(c.filter(v => v>0 && v<=100 && v!==ans));
+  const out = [ans];
+  for(const v of c){ if(out.length>=3) break; if(out.indexOf(v)<0) out.push(v); }
+  let k = 1;
+  while(out.length<3){ if(out.indexOf(ans+k)<0) out.push(ans+k); k++; }
+  return shuffle(out);
+}
+
+function laneW(){ return sky.clientWidth / 3; }
+
+function placeUnicorn(){
+  uni.style.left = (S.lane*laneW() + laneW()/2 - UNI/2) + 'px';
+}
+
+function moveLane(d){
+  if(S.mode==='idle') return;
+  S.lane = Math.max(0, Math.min(2, S.lane + d));
+  placeUnicorn();
+}
+
+function clearOrbs(){ S.orbs.forEach(o => o.el.remove()); S.orbs = []; }
+
+function spawnOrbs(){
+  clearOrbs();
+  const vals = makeChoices(S.q), offs = shuffle([0,20,40]);
+  S.orbs = vals.map((v,i) => {
+    const el = document.createElement('div');
+    el.className = 'orb'; el.textContent = v;
+    sky.appendChild(el);
+    const o = { lane:i, value:v, y:-ORB-offs[i], el:el, alive:true, correct:v===S.q.answer };
+    drawOrb(o);
+    return o;
+  });
+}
+
+function drawOrb(o){
+  o.el.style.transform = 'translate(' + (o.lane*laneW() + laneW()/2 - ORB/2) + 'px,' + o.y + 'px)';
+}
+
+function startGame(){
+  initAudio();
+  clearTimeout(S.timer);
+  S.queue = buildRound(S.level); S.mainLen = S.queue.length;
+  S.idx = 0; S.stars = 0; S.firstTry = 0; S.fixed = 0; S.missed = []; S.retryAdded = false; S.lane = 1;
+  $('hudLevel').textContent = LEVELS[S.level].icon + ' ' + LEVELS[S.level].name;
+  $('hudStars').textContent = '0';
+  showScreen('game');
+  placeUnicorn();
+  loadQuestion('');
+}
+
+function loadQuestion(note){
+  const q = S.queue[S.idx];
+  S.q = q; q.wrong = false;
+  $('qText').textContent = q.text + ' = ?';
+  const tag = $('qTag');
+  if(q.retry){ tag.className = 'tag r'; tag.textContent = '🔁 Second Chance'; }
+  else if(q.type==='x'){ tag.className = 'tag x'; tag.textContent = '✖️ Multiplication'; }
+  else { tag.className = 'tag d'; tag.textContent = '➗ Division'; }
+  $('msg').textContent = note || (q.type==='d' && !q.retry ? 'Use the multiplication fact you just caught!' : '');
+  $('hudCount').textContent = S.idx < S.mainLen
+    ? 'Fact ' + (S.idx+1) + ' of ' + S.mainLen
+    : 'Second chance ' + (S.idx-S.mainLen+1) + ' of ' + (S.queue.length-S.mainLen);
+  $('barFill').style.width = (S.idx / S.queue.length * 100) + '%';
+  spawnOrbs();
+  S.mode = 'play';
+}
+
+function hint(q){
+  const f = q.fam.f, n = q.fam.n;
+  if(q.type==='x') return 'Skip count by ' + f + 's, ' + n + (n===1 ? ' jump.' : ' jumps.');
+  return 'Think: ' + f + ' × ? = ' + (f*n);
+}
+
+function catchOrb(o){
+  o.alive = false;
+  burst(o.lane*laneW() + laneW()/2, o.y + ORB/2, o.correct);
+  o.el.remove();
+  const q = S.q;
+  if(o.correct){
+    S.mode = 'wait';
+    const first = !q.wrong;
+    S.stars += first ? 2 : 1;
+    if(first && !q.retry) S.firstTry++;
+    if(first && q.retry) S.fixed++;
+    $('hudStars').textContent = S.stars;
+    $('qText').textContent = q.text + ' = ' + q.answer;
+    sound('good');
+    const f = q.fam.f, n = q.fam.n, p = f*n;
+    let m;
+    if(q.retry) m = '✨ You caught it! ' + (first ? '+2 ⭐' : '+1 ⭐');
+    else if(q.type==='x') m = '✨ Yes! Now catch its division partner!';
+    else m = '🌈 Fact family: ' + f + ' × ' + n + ' = ' + p + '   and   ' + p + ' ÷ ' + f + ' = ' + n;
+    $('msg').textContent = m;
+    S.timer = setTimeout(nextQuestion, (q.type==='d' && !q.retry) ? 2300 : 1300);
+  } else {
+    sound('oops');
+    uni.classList.remove('shake'); void uni.offsetWidth; uni.classList.add('shake');
+    if(!q.wrong){ q.wrong = true; if(!q.retry) S.missed.push(q); }
+    $('msg').textContent = '🤔 Not that one! ' + hint(q);
+  }
+}
+
+function nextQuestion(){
+  S.idx++;
+  let note = '';
+  if(S.idx >= S.queue.length){
+    if(!S.retryAdded && S.missed.length){
+      S.retryAdded = true;
+      shuffle(S.missed.slice()).forEach(m => S.queue.push(Object.assign({}, m, { retry:true, wrong:false })));
+      note = '🦄 Second chance! Catch the facts that got away.';
+    } else { endGame(); return; }
+  }
+  loadQuestion(note);
+}
+
+function endGame(){
+  S.mode = 'idle';
+  clearOrbs();
+  const best = Math.max(getBest(S.level), S.stars);
+  setBest(S.level, best);
+  $('eStars').textContent = S.stars;
+  $('eFirst').textContent = S.firstTry + ' / ' + S.mainLen;
+  $('eBest').textContent = best;
+  const miss = S.missed, box = $('eFacts');
+  box.innerHTML = '';
+  $('endTitle').textContent = miss.length ? 'Great catching, Artemis!' : 'Perfect catching, Artemis! 🌟';
+  if(!miss.length){
+    $('practiceHead').textContent = '🎉 No unicorns got away!';
+    box.innerHTML = '<span class="fact">Every fact caught on the first try!</span>';
+  } else {
+    $('practiceHead').textContent = '🔁 Facts to keep practicing (you fixed ' + S.fixed + ' of ' + miss.length + ' in Second Chance!)';
+    miss.forEach(q => {
+      const s = document.createElement('span');
+      s.className = 'fact'; s.textContent = q.text + ' = ' + q.answer;
+      box.appendChild(s);
+    });
+  }
+  showScreen('end');
+  sound('win');
+}
+
+function goHome(){
+  S.mode = 'idle';
+  clearTimeout(S.timer);
+  clearOrbs();
+  renderMenu();
+  showScreen('start');
+}
+
+function burst(x, y, good){
+  for(let i=0;i<8;i++){
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.textContent = good ? pick(['✨','⭐','💖','🌈']) : '💨';
+    s.style.left = (x-12) + 'px'; s.style.top = (y-12) + 'px';
+    const ang = (Math.PI*2/8)*i, dist = 50 + Math.random()*30;
+    s.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+    s.style.setProperty('--dy', Math.sin(ang)*dist + 'px');
+    sky.appendChild(s);
+    setTimeout(() => s.remove(), 750);
+  }
+}
+
+function frame(t){
+  if(!S.last) S.last = t;
+  let dt = (t - S.last) / 1000; S.last = t;
+  if(dt > 0.1) dt = 0.1;
+  if(S.mode==='play'){
+    const H = sky.clientHeight;
+    const uniTop = H - UNI_BOTTOM - UNI;
+    const speed = SPEEDS[S.speed].px;
+    S.orbs.forEach(o => {
+      if(!o.alive) return;
+      o.y += speed * dt;
+      if(o.lane===S.lane && o.y + ORB >= uniTop + 25 && o.y < H - 60){ catchOrb(o); return; }
+      if(o.y > H) o.y = -ORB - Math.random()*40;
+      drawOrb(o);
+    });
+  }
+  requestAnimationFrame(frame);
+}
+
+// Sound
+let actx = null;
+function initAudio(){
+  try{
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+  }catch(e){}
+}
+function tone(f, start, dur, type){
+  const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + start;
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.15, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sound(k){
+  if(S.muted || !actx) return;
+  try{
+    if(k==='good'){ tone(660,0,.15); tone(880,.08,.15); tone(1320,.16,.25); }
+    else if(k==='oops'){ tone(260,0,.25,'triangle'); }
+    else if(k==='win'){ [523,659,784,1047].forEach((f,i) => tone(f, i*.12, .3)); }
+  }catch(e){}
+}
+
+// Controls
+$('goBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('homeBtn').onclick = goHome;
+$('quitBtn').onclick = goHome;
+$('leftBtn').onclick = () => moveLane(-1);
+$('rightBtn').onclick = () => moveLane(1);
+$('muteBtn').onclick = () => { S.muted = !S.muted; $('muteBtn').textContent = S.muted ? '🔇' : '🔊'; };
+sky.addEventListener('pointerdown', e => {
+  if(S.mode==='idle') return;
+  const r = sky.getBoundingClientRect();
+  S.lane = Math.max(0, Math.min(2, Math.floor((e.clientX - r.left) / (r.width/3))));
+  placeUnicorn();
+});
+document.addEventListener('keydown', e => {
+  if(!$('game').classList.contains('show')) return;
+  if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A'){ e.preventDefault(); moveLane(-1); }
+  if(e.key==='ArrowRight' || e.key==='d' || e.key==='D'){ e.preventDefault(); moveLane(1); }
+});
+window.addEventListener('resize', () => { placeUnicorn(); S.orbs.forEach(o => { if(o.alive) drawOrb(o); }); });
+
+renderMenu();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Fact Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  /* ---------- Math Fact Battle ---------- */
+  .mg-modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mode{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:var(--r);box-shadow:var(--shadow);border:4px solid transparent;transition:transform .12s}
+  .mode:hover{transform:translateY(-2px)}
+  .mode.foot{background:var(--green-soft)}
+  .mode.mon{background:var(--purple-soft)}
+  .mode.on{border-color:var(--blue)}
+  .mode .art{width:84px;height:84px;flex:none}
+  .mode .art svg,.sp svg,.foe svg,.hm svg,.res-art svg{width:100%;height:100%;display:block}
+  .mode h3{font-size:22px}
+  .mode p{margin:4px 0 0;color:var(--muted);font-weight:700;font-size:14px}
+  .sub-card{margin-top:14px}
+  .team-pick{display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:14px;flex-wrap:wrap}
+  .team-pick select{font:inherit;font-weight:700;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;flex:1;min-width:200px;color:var(--ink)}
+  .season{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  .sp{position:relative;aspect-ratio:1;border-radius:14px;background:#f3eee4;padding:6px;opacity:.55}
+  .sp.won{opacity:1;background:var(--green-soft)}
+  .sp.cur{opacity:1;background:var(--yellow-soft);box-shadow:0 0 0 3px var(--yellow)}
+  .sp i{position:absolute;right:-5px;top:-5px;background:var(--green);color:#fff;font-style:normal;font-size:12px;font-weight:800;width:21px;height:21px;border-radius:50%;display:grid;place-items:center}
+  .sp em{position:absolute;left:-6px;top:-8px;font-style:normal;font-size:16px}
+  .rec{margin:12px 0 0;font-weight:700}
+  .presets{display:flex;flex-wrap:wrap;gap:10px}
+  .preset{background:var(--card);box-shadow:var(--shadow);border:3px solid transparent;border-radius:16px;padding:9px 14px;text-align:left;font-weight:800;font-size:17px}
+  .preset small{display:block;color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+  .preset.on{border-color:var(--blue);background:var(--blue-soft)}
+  .ops{display:flex;gap:8px;margin-bottom:12px}
+  .op{width:54px;height:54px;border-radius:14px;background:#ebe5d8;font-size:28px;font-weight:800}
+  .op.on{background:var(--blue);color:#fff}
+  .nums{display:flex;flex-wrap:wrap;gap:8px}
+  .num{min-width:52px;height:44px;border-radius:12px;background:#ebe5d8;font-weight:800;font-size:17px;padding:0 8px}
+  .num.on{background:var(--yellow)}
+  .num:disabled{opacity:.3;cursor:default}
+
+  .arena{max-width:620px;margin:0 auto;text-align:center;position:relative;overflow:hidden}
+  .arena-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+  .stage{height:182px;display:grid;place-items:center;position:relative}
+  .foe{width:170px;height:170px;animation:bob 2.4s ease-in-out infinite}
+  .foe.boss{width:186px;height:186px}
+  .foe.hit{animation:hit .45s ease}
+  .foe.atk{animation:atk .5s ease}
+  @keyframes hit{0%,100%{transform:none;filter:none}20%{transform:translateX(-14px) rotate(-7deg);filter:brightness(1.5)}45%{transform:translateX(12px) rotate(6deg)}70%{transform:translateX(-6px)}}
+  @keyframes atk{0%,100%{transform:none}40%{transform:scale(1.2) translateY(14px)}}
+  .foe-name{font-family:Fredoka,Nunito,sans-serif;font-size:22px;font-weight:600}
+  .hpbar{height:16px;background:#ebe5d8;border-radius:999px;overflow:hidden;max-width:320px;margin:8px auto 4px}
+  .hpbar div{height:100%;background:linear-gradient(90deg,var(--coral),var(--yellow));border-radius:999px;transition:width .35s}
+  .hearts{font-size:22px;letter-spacing:3px;min-height:32px}
+  .pop{position:absolute;left:50%;top:45%;font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:40px;color:var(--coral);text-shadow:0 3px 0 #fff;pointer-events:none;animation:pop .8s ease forwards;white-space:nowrap;z-index:3}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}25%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+  .qrow{display:flex;justify-content:center;align-items:center;gap:12px;margin:10px 0 2px;font-family:Fredoka,Nunito,sans-serif;font-size:46px;font-weight:600;flex-wrap:wrap}
+  .ans{min-width:112px;padding:0 14px;border-radius:16px;background:var(--blue-soft);color:var(--blue-dk);border:3px solid transparent}
+  .ans.ok{background:var(--green-soft);border-color:var(--green);color:#24684a}
+  .ans.no{background:var(--coral-soft);border-color:var(--coral);color:#a8442a}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:10px auto 0}
+  .pad button{height:58px;border-radius:16px;background:#f1ece1;font-family:Fredoka,Nunito,sans-serif;font-size:28px;font-weight:600;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent}
+  .pad button:active{transform:translateY(2px);box-shadow:none}
+  .pad .k-go{background:var(--green);color:#fff}
+  .pad .k-back{background:var(--coral-soft);color:#a8442a}
+  .board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+  .hm{width:100px;height:80px;margin:0 auto}
+  .tn{font-weight:800;line-height:1.2}
+  .pts{font-family:Fredoka,Nunito,sans-serif;font-size:42px;font-weight:600;line-height:1.1}
+  .vs{font-family:Fredoka,Nunito,sans-serif;font-size:22px;color:var(--muted)}
+  .field{position:relative;height:48px;border-radius:12px;margin:10px 0 4px;overflow:hidden;background:#46a564 repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.55) calc(10% - 2px) 10%)}
+  .ez{position:absolute;top:0;bottom:0;width:9%}
+  .ez.l{left:0}.ez.r{right:0}
+  .ball{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:28px;transition:left .5s ease}
+  .field.td{animation:td .7s ease}
+  @keyframes td{30%{filter:brightness(1.35)}}
+  .goal-line{margin:2px 0 0;font-size:14px;font-weight:700;color:var(--muted)}
+  .res-art{width:150px;height:150px;margin:6px auto}
+  .res h3{font-size:28px}
+  .res .final{font-family:Fredoka,Nunito,sans-serif;font-size:22px;margin-top:4px}
+
+  @media (max-width:760px){
+    .mg-modes{grid-template-columns:1fr}
+    .mode .art{width:68px;height:68px}
+    .season{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .arena{padding:14px}
+    .stage{height:150px}
+    .foe,.foe.boss{width:140px;height:140px}
+    .qrow{font-size:38px}
+    .pad button{height:54px}
+    .hm{width:78px;height:62px}
+    .pts{font-size:34px}
+    .tn{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🏈 Math Fact Battle</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<main class="wrap">
+  <div class="game-head"><div class="gic" style="background:var(--green-soft)">🏈</div>
+    <div><h1>Math Fact Battle</h1><p>Beat football teams or cute math monsters with this week's facts!</p></div></div>
+  <div id="mathBody"></div>
+</main>
+<script src="../settings.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/kit.js"></script>
+<script>
+  /* ---------- game art (drawn in code — no images needed) ---------- */
+  const TEAMS = [
+    ['Arizona','Cardinals','#ffffff','#97233F'], ['Atlanta','Falcons','#101820','#A71930'],
+    ['Baltimore','Ravens','#241773','#9E7C0C'], ['Buffalo','Bills','#ffffff','#00338D'],
+    ['Carolina','Panthers','#B9BCBF','#0085CA'], ['Chicago','Bears','#0B162A','#C83803'],
+    ['Cincinnati','Bengals','#FB4F14','#101820'], ['Cleveland','Browns','#FF3C00','#311D00'],
+    ['Dallas','Cowboys','#B0B7BC','#003594'], ['Denver','Broncos','#002244','#FB4F14'],
+    ['Detroit','Lions','#B0B7BC','#0076B6'], ['Green Bay','Packers','#203731','#FFB612'],
+    ['Houston','Texans','#03202F','#A71930'], ['Indianapolis','Colts','#ffffff','#002C5F'],
+    ['Jacksonville','Jaguars','#101820','#006778'], ['Kansas City','Chiefs','#E31837','#ffffff'],
+    ['Las Vegas','Raiders','#A5ACAF','#101820'], ['Los Angeles','Chargers','#0080C6','#FFC20E'],
+    ['Los Angeles','Rams','#003594','#FFA300'], ['Miami','Dolphins','#008E97','#FC4C02'],
+    ['Minnesota','Vikings','#4F2683','#FFC62F'], ['New England','Patriots','#B0B7BC','#002244'],
+    ['New Orleans','Saints','#D3BC8D','#101820'], ['New York','Giants','#0B2265','#A71930'],
+    ['New York','Jets','#125740','#ffffff'], ['Philadelphia','Eagles','#004C54','#A5ACAF'],
+    ['Pittsburgh','Steelers','#101820','#FFB612'], ['San Francisco','49ers','#B3995D','#AA0000'],
+    ['Seattle','Seahawks','#002244','#69BE28'], ['Tampa Bay','Buccaneers','#34302B','#D50A0A'],
+    ['Tennessee','Titans','#0C2340','#4B92DB'], ['Washington','Commanders','#5A1414','#FFB612']
+  ].map(([city,name,c1,c2]) => ({city, name, c1, c2}));
+
+  function helmetSVG(t, flip){
+    return `<svg viewBox="0 0 200 160" aria-hidden="true"><g ${flip ? 'transform="translate(200 0) scale(-1 1)"' : ''}>
+      <path d="M26 100 C20 52 58 16 110 16 C158 16 188 50 186 96 L184 108 L132 108 L124 134 L60 138 C40 134 28 120 26 100 Z" fill="${t.c1}" stroke="rgba(0,0,0,.28)" stroke-width="4"/>
+      <path d="M40 66 C56 32 92 20 130 22" stroke="${t.c2}" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M70 44 C86 32 104 28 118 28" stroke="rgba(255,255,255,.35)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="92" cy="90" r="11" fill="rgba(0,0,0,.35)"/>
+      <path d="M152 96 L196 96 M152 120 L194 120 M190 88 L190 132 Q190 142 178 142 L130 142" stroke="#8d97a2" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></svg>`;
+  }
+
+  const MONSTERS = [
+    {name:'Blip',          c:'#7cc576', eyes:1, top:'ant'},
+    {name:'Fuzzle',        c:'#a78bdb', eyes:2, top:'horn'},
+    {name:'Snorkel',       c:'#5fb3e6', eyes:3, top:'none'},
+    {name:'Glub',          c:'#f59b52', eyes:2, top:'ant',   tooth:true},
+    {name:'Mumbo',         c:'#f28db2', eyes:1, top:'horn'},
+    {name:'Zibble',        c:'#3fbfae', eyes:2, top:'spike'},
+    {name:'Wobble',        c:'#f2c94c', eyes:3, top:'ant',   tooth:true},
+    {name:'King Kablooey', c:'#e8665a', eyes:2, top:'crown', tooth:true, boss:true}
+  ];
+  const MON_HP = [6, 6, 7, 7, 8, 8, 9, 12];
+
+  function monsterSVG(m, o){
+    o = o || {};
+    const c = o.sil ? '#d4cdbd' : m.c, dk = '#2a2333';
+    let s = '<svg viewBox="0 0 200 200" aria-hidden="true">';
+    if(m.top === 'ant') s += `<path d="M78 60 L62 24 M122 60 L138 24" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="22" r="11" fill="${c}"/><circle cx="138" cy="22" r="11" fill="${c}"/>`;
+    if(m.top === 'horn') s += `<path d="M58 72 L48 22 L90 54 Z M142 72 L152 22 L110 54 Z" fill="${o.sil ? c : '#fff3d6'}" stroke="${o.sil ? c : '#e7d3a6'}" stroke-width="3" stroke-linejoin="round"/>`;
+    if(m.top === 'spike') s += `<path d="M64 62 L76 28 L90 52 L100 20 L110 52 L124 28 L136 62 Z" fill="${c}"/>`;
+    s += `<ellipse cx="32" cy="128" rx="15" ry="24" fill="${c}" transform="rotate(-28 32 128)"/><ellipse cx="168" cy="128" rx="15" ry="24" fill="${c}" transform="rotate(28 168 128)"/>`;
+    s += `<ellipse cx="72" cy="183" rx="22" ry="12" fill="${c}"/><ellipse cx="128" cy="183" rx="22" ry="12" fill="${c}"/>`;
+    s += `<path d="M100 46 C152 46 172 92 170 130 C168 168 140 180 100 180 C60 180 32 168 30 130 C28 92 48 46 100 46 Z" fill="${c}"/>`;
+    s += `<ellipse cx="100" cy="146" rx="44" ry="28" fill="rgba(255,255,255,${o.sil ? 0 : .3})"/>`;
+    if(o.sil){
+      s += `<text x="100" y="134" font-size="56" font-family="Fredoka, sans-serif" font-weight="700" fill="#fff" text-anchor="middle">?</text></svg>`;
+      return s;
+    }
+    if(m.top === 'crown') s += `<path d="M66 56 L70 20 L86 40 L100 12 L114 40 L130 20 L134 56 Z" fill="#f4b63f" stroke="#d99a1e" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="42" r="6" fill="#e2704f"/>`;
+    const xs = m.eyes === 1 ? [100] : m.eyes === 2 ? [76,124] : [68,100,132];
+    const ys = m.eyes === 3 ? [102,88,102] : xs.map(() => 98);
+    const r = m.eyes === 1 ? 25 : m.eyes === 2 ? 18 : 14;
+    xs.forEach((x,i) => {
+      const y = ys[i];
+      if(o.happy) s += `<path d="M${x-r*.7} ${y+3} Q${x} ${y-r*.9} ${x+r*.7} ${y+3}" stroke="${dk}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+      else s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+2}" cy="${y+3}" r="${r*.52}" fill="${dk}"/><circle cx="${x+r*.32}" cy="${y-r*.12}" r="${r*.2}" fill="#fff"/>`;
+    });
+    s += `<circle cx="56" cy="128" r="10" fill="#ff8fa3" opacity=".45"/><circle cx="144" cy="128" r="10" fill="#ff8fa3" opacity=".45"/>`;
+    if(o.happy) s += `<path d="M78 128 Q100 160 122 128 Z" fill="${dk}"/><path d="M90 142 Q100 152 110 142 Z" fill="#ff8fa3"/>`;
+    else s += `<path d="M82 132 Q100 148 118 132" stroke="${dk}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if(m.tooth && !o.happy) s += `<path d="M93 138 L100 150 L107 138 Z" fill="#fff"/>`;
+    return s + '</svg>';
+  }
+
+
+  /* ---------- MATH FACT BATTLE ----------
+     The fact choices come from the "This Week" tab of your Sheet:
+     any math row with things like  x8, x9  or  -4 and -5  or  +3  or  ÷6  becomes a button. */
+  function normOp(c){ return /[x×*]/i.test(c) ? '×' : c === '+' ? '+' : /[÷\/]/.test(c) ? '÷' : '−'; }
+  function parseFacts(text){
+    const out = [], re = /(^|[\s,(;:&])([x×*+\-−–÷\/])\s?(\d{1,2})(?!\d)/gi;
+    let m;
+    while((m = re.exec(String(text)))){
+      const op = normOp(m[2]), n = +m[3];
+      if(n > 12 || (op === '÷' && n === 0)) continue;
+      if(!out.includes(op + n)) out.push(op + n);
+    }
+    return out;
+  }
+  const PRESETS = DATA.week
+    .filter(w => /math|fact|multi|divis|add|subtr/i.test(w.subject))
+    .map(w => ({label: w.subject, keys: parseFacts(w.focus)}))
+    .filter(p => p.keys.length);
+
+  function buildFacts(keys){
+    const seen = {}, list = [];
+    const add = (a, op, b, ans) => { const t = `${a} ${op} ${b}`; if(!seen[t]){ seen[t] = 1; list.push({a, op, b, ans, t}); } };
+    keys.forEach(k => {
+      const op = k[0], n = +k.slice(1);
+      if(op === '×') for(let i = 0; i <= 12; i++) Math.random() < .5 ? add(n, op, i, n*i) : add(i, op, n, n*i);
+      if(op === '+') for(let i = 0; i <= 10; i++) Math.random() < .5 ? add(n, op, i, n+i) : add(i, op, n, n+i);
+      if(op === '−') for(let i = 0; i <= 10; i++) add(i+n, op, n, i);
+      if(op === '÷') for(let i = 1; i <= 12; i++) add(n*i, op, n, i);
+    });
+    return list;
+  }
+
+  const MG = {
+    mode: store.get('mode', 'monster'),
+    preset: store.get('preset', null),
+    custom: store.get('custom', {op:'×', nums:[2,5,10]}),
+    mon: store.get('mon', {level:0}),
+    season: store.get('season', null)
+  };
+  if(MG.preset !== 'custom' && !PRESETS.some(p => p.label === MG.preset)){
+    MG.preset = (PRESETS.find(p => /fact/i.test(p.label)) || PRESETS[0] || {label:'custom'}).label;
+  }
+  function saveMG(){ ['mode','preset','custom','mon','season'].forEach(k => store.set(k, MG[k])); }
+  function currentKeys(){
+    if(MG.preset === 'custom') return MG.custom.nums.filter(n => !(MG.custom.op === '÷' && n === 0)).map(n => MG.custom.op + n);
+    const p = PRESETS.find(p => p.label === MG.preset);
+    return p ? p.keys : [];
+  }
+  function newSeason(team){
+    const others = shuffle(TEAMS.map((_, i) => i).filter(i => i !== team));
+    MG.season = {team, opps: others.slice(0, 8), game: 0, w: 0, l: 0};
+    saveMG();
+  }
+
+  let B = null; // the battle in progress
+
+  function mathSetup(){
+    B = null;
+    const foot = MG.mode === 'football';
+    const s = MG.season, L = MG.mon.level;
+    const myTeam = s ? TEAMS[s.team] : TEAMS[9];
+
+    let progress;
+    if(foot){
+      progress = `<div class="card sub-card">
+        <label class="team-pick"><span>🏈 Your team:</span>
+          <select id="teamSel"><option value="">Pick your team…</option>${TEAMS.map((t,i) =>
+            `<option value="${i}" ${s && s.team === i ? 'selected' : ''}>${esc(t.city + ' ' + t.name)}</option>`).join('')}</select></label>
+        ${s ? `<div class="season">${s.opps.map((o,i) =>
+            `<div class="sp ${i < s.game ? 'won' : i === s.game ? 'cur' : ''}" title="${esc(TEAMS[o].name)}">${helmetSVG(TEAMS[o], true)}${i < s.game ? '<i>✓</i>' : ''}${i === 7 ? '<em>🏆</em>' : ''}</div>`).join('')}</div>
+          <p class="muted rec">Record: <b>${s.w}–${s.l}</b> · ${s.game >= 8 ? '🏆 Champions! Start a new season below.' : s.game === 7 ? 'Next up: the Championship Game!' : `Game ${s.game + 1} of 8`}</p>`
+          : '<p class="muted rec" style="margin:0">Pick your team to start a season. Beat 8 teams to win the championship!</p>'}
+      </div>`;
+    } else {
+      progress = `<div class="card sub-card">
+        <div class="season">${MONSTERS.map((m,i) =>
+          `<div class="sp ${i < L ? 'won' : i === L ? 'cur' : ''}" title="${i <= L ? esc(m.name) : '???'}">${monsterSVG(m, {sil: i > L, happy: i < L})}${i < L ? '<i>✓</i>' : ''}${m.boss ? '<em>👑</em>' : ''}</div>`).join('')}</div>
+        <p class="muted rec">${L >= 8 ? 'You beat every monster! 🎉 Play again from the start below.' : `Monsters defeated: <b>${L}</b> of 8`}</p>
+      </div>`;
+    }
+
+    const presetBtns = PRESETS.map(p =>
+      `<button class="preset ${MG.preset === p.label ? 'on' : ''}" data-preset="${esc(p.label)}"><small>${esc(p.label)}</small>${esc(p.keys.join('  '))}</button>`).join('')
+      + `<button class="preset ${MG.preset === 'custom' ? 'on' : ''}" data-preset="custom"><small>My choice</small>Pick my own</button>`;
+    const c = MG.custom;
+    const custom = MG.preset === 'custom' ? `<div class="card sub-card">
+        <div class="ops">${['+','−','×','÷'].map(o => `<button class="op ${c.op === o ? 'on' : ''}" data-op="${o}">${o}</button>`).join('')}</div>
+        <div class="nums">${Array.from({length:13}, (_, n) =>
+          `<button class="num ${c.nums.includes(n) ? 'on' : ''}" data-num="${n}" ${c.op === '÷' && n === 0 ? 'disabled' : ''}>${c.op}${n}</button>`).join('')}</div>
+      </div>` : '';
+
+    let startLabel;
+    if(foot) startLabel = !s ? '🏈 Pick a team first' : s.game >= 8 ? '🏈 Start a new season ▶' : `🏈 Play the ${esc(TEAMS[s.opps[s.game]].name)} ▶`;
+    else startLabel = L >= 8 ? '👾 Play again from the start ▶' : `👾 Battle ${esc(MONSTERS[L].name)} ▶`;
+
+    $('#mathBody').innerHTML = `
+      <h3 class="step">1. Pick your game</h3>
+      <div class="mg-modes">
+        <button class="mode foot ${foot ? 'on' : ''}" data-mode="football"><div class="art">${helmetSVG(myTeam)}</div>
+          <div><h3>Football Season</h3><p>Beat 8 teams and win the championship!</p></div></button>
+        <button class="mode mon ${!foot ? 'on' : ''}" data-mode="monster"><div class="art">${monsterSVG(MONSTERS[Math.min(L,7)])}</div>
+          <div><h3>Monster Quest</h3><p>Defeat 8 cute math monsters!</p></div></button>
+      </div>
+      ${progress}
+      <h3 class="step">2. Pick your facts</h3>
+      <div class="presets">${presetBtns}</div>
+      ${custom}
+      <div class="start-row"><button class="big-btn go" id="mgStart">${startLabel}</button><div class="mg-msg" id="mgMsg"></div></div>`;
+
+    document.querySelectorAll('.mode').forEach(b => b.onclick = () => { MG.mode = b.dataset.mode; saveMG(); mathSetup(); });
+    document.querySelectorAll('.preset').forEach(b => b.onclick = () => { MG.preset = b.dataset.preset; saveMG(); mathSetup(); });
+    document.querySelectorAll('.op').forEach(b => b.onclick = () => { c.op = b.dataset.op; saveMG(); mathSetup(); });
+    document.querySelectorAll('.num').forEach(b => b.onclick = () => {
+      const n = +b.dataset.num;
+      c.nums = c.nums.includes(n) ? c.nums.filter(x => x !== n) : c.nums.concat(n).sort((a,b) => a - b);
+      saveMG(); mathSetup();
+    });
+    if($('#teamSel')) $('#teamSel').onchange = e => {
+      if(e.target.value === '') return;
+      const t = +e.target.value;
+      if(!s || s.team !== t) newSeason(t);
+      mathSetup();
+    };
+    $('#mgStart').onclick = () => {
+      const msg = t => { $('#mgMsg').textContent = t; };
+      if(!currentKeys().length) return msg('Pick at least one fact to practice!');
+      if(foot){
+        if(!MG.season) return msg('Pick your team first! 🏈');
+        if(MG.season.game >= 8) newSeason(MG.season.team);
+      } else if(MG.mon.level >= 8){ MG.mon = {level:0}; saveMG(); }
+      startBattle();
+    };
+  }
+
+  function startBattle(){
+    const foot = MG.mode === 'football';
+    const lvl = foot ? MG.season.game : MG.mon.level;
+    const facts = buildFacts(currentKeys());
+    B = {
+      foot, lvl, facts, deck: shuffle(facts), q: null, last: null, typed: '', busy: false, done: false,
+      hits: 0, miss: 0, maxMiss: 5, streak: 0, right: 0, missed: [],
+      target: foot ? (lvl === 7 ? 8 : 6) : MON_HP[lvl]
+    };
+    renderArena();
+    nextQ();
+  }
+
+  function renderArena(){
+    const foot = B.foot;
+    let top;
+    if(foot){
+      const me = TEAMS[MG.season.team], op = TEAMS[MG.season.opps[B.lvl]];
+      top = `<div class="board">
+          <div><div class="hm">${helmetSVG(me)}</div><div class="tn">${esc(me.name)}</div><div class="pts" id="myPts">0</div></div>
+          <div class="vs">VS</div>
+          <div><div class="hm">${helmetSVG(op, true)}</div><div class="tn">${esc(op.name)}</div><div class="pts" id="opPts">0</div></div>
+        </div>
+        <div class="field" id="field"><div class="ez l" style="background:${me.c2}"></div><div class="ez r" style="background:${op.c2}"></div><div class="ball" id="ball" style="left:12%">🏈</div></div>
+        <p class="goal-line">Score <b>${B.target}</b> touchdowns to win! If you miss <b>5</b>, the ${esc(op.name)} win.</p>`;
+    } else {
+      const m = MONSTERS[B.lvl];
+      top = `<div class="stage" id="stage"><div class="foe ${m.boss ? 'boss' : ''}" id="foe">${monsterSVG(m)}</div></div>
+        <div class="foe-name">${esc(m.name)}${m.boss ? ' 👑' : ''}</div>
+        <div class="hpbar"><div id="hp" style="width:100%"></div></div>
+        <div class="hearts" id="hearts"></div>`;
+    }
+    const label = foot ? (B.lvl === 7 ? '🏆 Championship Game' : `Game ${B.lvl + 1} of 8`) : (MONSTERS[B.lvl].boss ? '👑 Boss battle' : `Monster ${B.lvl + 1} of 8`);
+    $('#mathBody').innerHTML = `<div class="card arena" id="arena">
+        <div class="arena-top">
+          <button class="icon-btn" id="mgQuit">← Menu</button>
+          <div class="eyebrow">${label}</div>
+          <button class="icon-btn" id="mgSound" title="Sound on/off">${SOUND.on ? '🔊' : '🔇'}</button>
+        </div>
+        ${top}
+        <div class="qrow"><span id="qText"></span><span class="ans" id="ans">?</span></div>
+        <div class="fb" id="fb">&nbsp;</div>
+        <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join('')}
+          <button data-k="back" class="k-back" aria-label="Erase">⌫</button><button data-k="0">0</button><button data-k="enter" class="k-go" aria-label="Check">✓</button></div>
+      </div>`;
+    $('#mgQuit').onclick = mathSetup;
+    $('#mgSound').onclick = () => { SOUND.toggle(); $('#mgSound').textContent = SOUND.on ? '🔊' : '🔇'; };
+    document.querySelectorAll('.pad button').forEach(b => b.onclick = () => { b.blur(); press(b.dataset.k); });
+    updateArena();
+  }
+
+  function updateArena(){
+    if(B.foot){
+      $('#myPts').textContent = B.hits * 7;
+      $('#opPts').textContent = B.miss * 7;
+      $('#ball').style.left = (12 + 76 * B.hits / B.target) + '%';
+    } else {
+      $('#hp').style.width = Math.max(0, 100 * (1 - B.hits / B.target)) + '%';
+      $('#hearts').textContent = '❤️'.repeat(B.maxMiss - B.miss) + '🤍'.repeat(B.miss);
+    }
+  }
+
+  function nextQ(){
+    if(!B.deck.length) B.deck = shuffle(B.facts);
+    if(B.deck.length > 1 && B.last && B.deck[0].t === B.last.t) B.deck.push(B.deck.shift());
+    B.q = B.deck.shift(); B.last = B.q; B.typed = '';
+    $('#qText').textContent = B.q.t + ' =';
+    $('#ans').textContent = '?'; $('#ans').className = 'ans';
+  }
+
+  function press(k){
+    if(!B || B.done || B.busy || !B.q) return;
+    if(k === 'enter') return submit();
+    if(k === 'back') B.typed = B.typed.slice(0, -1);
+    else if(B.typed.length < 3) B.typed = (B.typed === '0' ? '' : B.typed) + k;
+    $('#ans').textContent = B.typed || '?';
+  }
+
+  function pop(text, color){
+    const host = $('#stage') || $('#field');
+    if(!host) return;
+    const p = document.createElement('div'); p.className = 'pop'; p.textContent = text;
+    if(color) p.style.color = color;
+    host.appendChild(p); setTimeout(() => p.remove(), 850);
+  }
+
+  function submit(){
+    if(B.typed === '') return;
+    const ok = +B.typed === B.q.ans;
+    B.busy = true;
+    const fb = $('#fb');
+    if(ok){
+      B.hits++; B.right++; B.streak++;
+      $('#ans').classList.add('ok'); sndRight();
+      const praise = ['Nice!','Boom!','You got it!','Awesome!','Super!','Yes!','Great job!'];
+      fb.className = 'fb ok';
+      fb.textContent = B.streak >= 3 ? `🔥 ${B.streak} in a row!` : praise[Math.floor(Math.random() * praise.length)];
+      if(B.foot){ pop('TOUCHDOWN!', '#ffffff'); $('#field').classList.remove('td'); void $('#field').offsetWidth; $('#field').classList.add('td'); }
+      else { pop(B.streak >= 3 ? 'POW!' : '-1'); const f = $('#foe'); f.classList.remove('hit','atk'); void f.offsetWidth; f.classList.add('hit'); }
+      updateArena();
+      setTimeout(() => { B.busy = false; B.hits >= B.target ? endBattle(true) : nextQ(); }, 700);
+    } else {
+      B.miss++; B.streak = 0;
+      if(!B.missed.some(f => f.t === B.q.t)) B.missed.push(B.q);
+      B.deck.splice(Math.min(3, B.deck.length), 0, B.q);   // that fact comes back soon
+      $('#ans').classList.add('no'); sndWrong();
+      fb.className = 'fb no';
+      if(B.foot){ fb.textContent = `Fumble! ${B.q.t} = ${B.q.ans}`; pop('Fumble!', '#ffffff'); }
+      else { fb.textContent = `Oops! ${B.q.t} = ${B.q.ans}`; const f = $('#foe'); f.classList.remove('hit','atk'); void f.offsetWidth; f.classList.add('atk'); }
+      updateArena();
+      setTimeout(() => { B.busy = false; fb.innerHTML = '&nbsp;'; B.miss >= B.maxMiss ? endBattle(false) : nextQ(); }, 1800);
+    }
+  }
+
+  function endBattle(win){
+    B.done = true;
+    const foot = B.foot, lvl = B.lvl;
+    const s = MG.season;
+    if(foot){ if(win){ s.w++; s.game++; } else s.l++; }
+    else if(win){ MG.mon.level++; }
+    saveMG();
+    const final = lvl === 7;
+    let art, title, sub;
+    if(foot){
+      const me = TEAMS[s.team], op = TEAMS[s.opps[lvl]];
+      art = helmetSVG(win ? me : op, !win);
+      title = win ? (final ? '🏆 CHAMPIONS!' : 'You win! 🎉') : 'So close!';
+      sub = `<div class="final">Final: ${esc(me.name)} ${B.hits * 7} – ${esc(op.name)} ${B.miss * 7}</div>
+        <p class="muted" style="margin:6px 0 0">${win ? (final ? 'You won the championship! What a season!' : `Record: ${s.w}–${s.l}. On to the next game!`) : `The ${esc(op.name)} won this time. Practice those facts and try again!`}</p>`;
+    } else {
+      const m = MONSTERS[lvl];
+      art = monsterSVG(m, {happy: win});
+      title = win ? (final ? `You beat ${esc(m.name)}! 👑` : `You defeated ${esc(m.name)}! 🎉`) : `${esc(m.name)} wins this round!`;
+      sub = `<p class="muted" style="margin:6px 0 0">${win ? (final ? 'You beat every monster in Monster Quest!' : `${esc(m.name)} is your friend now. Next monster is waiting…`) : 'Practice those facts and try again!'}</p>`;
+    }
+    const missed = B.missed.length ? `<p style="margin:16px 0 0;font-weight:800">Facts to practice:</p>
+      <div class="missed">${B.missed.map(f => `<span>${esc(f.t)} = ${f.ans}</span>`).join('')}</div>` : (win ? '<p style="font-weight:800;color:var(--green);margin:14px 0 0">⭐ No misses — perfect game!</p>' : '');
+    const nextBtn = win
+      ? (final ? '' : `<button class="big-btn go" id="mgNext">${foot ? 'Next game ▶' : 'Next monster ▶'}</button>`)
+      : '<button class="big-btn go" id="mgNext">↺ Try again</button>';
+    $('#mathBody').innerHTML = `<div class="card arena res">
+        <div class="res-art">${art}</div>
+        <h3>${title}</h3>${sub}
+        <p class="muted" style="margin:10px 0 0;font-weight:700">✓ ${B.right} correct · ✗ ${B.miss} missed</p>
+        ${missed}
+        <div class="row-btns" style="margin-top:20px"><button class="big-btn soft" id="mgMenu">Menu</button>${nextBtn}</div>
+      </div>`;
+    if(win){ sndWin(); confetti(); } else sndWrong();
+    $('#mgMenu').onclick = mathSetup;
+    if($('#mgNext')) $('#mgNext').onclick = startBattle;
+  }
+
+  document.addEventListener('keydown', e => {
+    if(!B || B.done || false) return;
+    if(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if(/^\d$/.test(e.key)){ press(e.key); e.preventDefault(); }
+    else if(e.key === 'Backspace'){ press('back'); e.preventDefault(); }
+    else if(e.key === 'Enter'){ press('enter'); e.preventDefault(); }
+  });
+
+
+  mathSetup();
+</script>
+</body>
+</html>
