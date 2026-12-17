@@ -37,6 +37,31 @@ const SETTINGS = {
   reviewWords:    "learn, turns, word",
   challengeWords: "ignore, orchard",
 
+  // Spelling sentences (read aloud in "Hear It, Spell It"):   word: "sentence",
+  // A word with no sentence here is just read twice.
+  sentences: {
+    artist:  "Sandy is a great artist, and she drew Snoopy on the whiteboard.",
+    sport:   "Football is Mr. Else's favorite sport to watch.",
+    carve:   "Mr. Else will carve a pumpkin that looks just like Landee.",
+    yard:    "Landee dug a big hole in Mr. Else's back yard.",
+    ears:    "Landee's floppy ears flap in the wind on car rides.",
+    storm:   "Landee hides under the bed when a storm is coming.",
+    shore:   "Mr. Horst built a giant sandcastle on the shore of the lake.",
+    pour:    "Sandy likes to pour her Diet Coke over lots of ice.",
+    hoard:   "Mr. Horst likes to hoard all the candy canes in his desk.",
+    sore:    "Mr. Else's arms were sore after Landee pulled him on a long walk.",
+    chore:   "Mr. Horst tried to get Sandy to do his chore of taking out the trash.",
+    story:   "Mr. Else read the class a funny story about a dog just like Landee.",
+    porch:   "Landee waits on the front porch for Mr. Else to come home.",
+    sharp:   "Sandy needs a sharp pencil, but Mr. Horst hid all of them!",
+    your:    "Mr. Else always reminds you to put your name on your paper.",
+    learn:   "Landee is trying to learn how to shake hands.",
+    turns:   "Mr. Horst turns off the lights to play a trick on Sandy.",
+    word:    "Treat is Landee's favorite word.",
+    ignore:  "Sandy tries to ignore Mr. Horst when he is being silly.",
+    orchard: "Mr. Else and Landee picked apples at the orchard.",
+  },
+
   specials: {
     Monday:    "Gym and Library",
     Tuesday:   "Music and Computer",

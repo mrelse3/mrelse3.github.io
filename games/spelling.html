@@ -189,10 +189,12 @@
   // Dictation: word ... (pause) ... sentence ... (pause) ... word — spoken one part at a time, like a real spelling test.
   const SD_WORD_RATE = 0.7, SD_SENT_RATE = 0.8, SD_PAUSE = 1300; // pause between parts in milliseconds
   let sdSeq = 0;
+  // Help the computer voice say names right: Landee = "LAN-dee", Else = "else".
+  const sdSpeakable = t => t.replace(/\bLandee\b/g, 'Landy').replace(/\bMr\. Else\b/g, 'Mister else').replace(/\bMr\. Horst\b/g, 'Mister Horst');
   function sdStop(){ sdSeq++; if(canSpeak) speechSynthesis.cancel(); }
   function sdSay(it, withSentence){
     if(!canSpeak) return;
-    const sent = it.s ? it.s.replace(/[.!?\s]+$/, '') + '.' : '';
+    const sent = it.s ? sdSpeakable(it.s.replace(/[.!?\s]+$/, '') + '.') : '';
     const parts = withSentence && sent
       ? [[it.w, SD_WORD_RATE], [sent, SD_SENT_RATE], [it.w, SD_WORD_RATE]]
       : [[it.w, SD_WORD_RATE], [it.w, SD_WORD_RATE]];

@@ -11,7 +11,9 @@ const GAMES = [
 ];
 const DATA = (() => {
   const S = typeof SETTINGS !== 'undefined' ? SETTINGS : {};
-  const words = (s, type) => String(s || '').split(',').map(w => w.trim()).filter(Boolean).map(word => ({word, type, sentence: ''}));
+  const SENT = S.sentences || {};
+  const sentenceFor = w => { const k = Object.keys(SENT).find(k => k.trim().toLowerCase() === w.toLowerCase()); return k ? String(SENT[k]).trim() : ''; };
+  const words = (s, type) => String(s || '').split(',').map(w => w.trim()).filter(Boolean).map(word => ({word, type, sentence: sentenceFor(word)}));
   const inGames = /\/games\//.test(location.pathname);
   const week = (S.week || []).map(r => ({subject: r[0] || '', focus: r[1] || '', note: r[2] || ''}));
   let pods = false, tab = '';
