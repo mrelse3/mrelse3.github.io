@@ -60,7 +60,9 @@ body{font-family:'ABeeZee',Verdana,serif;color:var(--ink);background:linear-grad
 .controls{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
 .arrow{font-family:inherit;font-size:34px;width:110px;height:64px;border:none;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(59,36,98,.3);cursor:pointer}
 .arrow:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(59,36,98,.3)}
-.ctrlHelp{align-self:center;color:#fff;font-size:16px;text-align:center}
+.ctrlHelp{color:#fff;font-size:16px;text-align:center;margin-top:8px}
+.arrow.drop{flex:1;max-width:260px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+.arrow.drop.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(59,36,98,.3);background:#ffe58a}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .stat{background:#f3eeff;border-radius:16px;padding:12px;text-align:center;font-size:17px}
 .stat b{display:block;font-weight:normal;font-size:36px}
@@ -83,6 +85,7 @@ body{font-family:'ABeeZee',Verdana,serif;color:var(--ink);background:linear-grad
     <div class="panel"><h2>2. Pick your speed</h2><div class="pills" id="speeds"></div></div>
     <div class="panel">
       <p class="how">⬅️ ➡️ Use the arrow keys, the big buttons, or tap a lane to move your unicorn.<br>
+      ⬇️ Hold the down arrow or the space bar (or the ▼ Drop button) to make the stars fall fast!<br>
       ✖️ Every multiplication fact is followed by its ➗ division partner from the same fact family.<br>
       ⭐ Catch the right star on the first try for 2 stars!</p>
     </div>
@@ -115,9 +118,10 @@ body{font-family:'ABeeZee',Verdana,serif;color:var(--ink);background:linear-grad
     </div>
     <div class="controls">
       <button class="arrow" id="leftBtn">◀</button>
-      <div class="ctrlHelp">Arrow keys or tap a lane</div>
+      <button class="arrow drop" id="dropBtn" title="Hold to drop the stars fast">▼ Drop</button>
       <button class="arrow" id="rightBtn">▶</button>
     </div>
+    <div class="ctrlHelp">⬅️ ➡️ move &nbsp;·&nbsp; hold ⬇️ or Space to drop fast</div>
   </div>
 
   <div id="end" class="screen">
@@ -150,10 +154,11 @@ const SPEEDS = {
   gallop: { name:'🦄 Gallop', px:80 },
   zoom:   { name:'🚀 Zoom',   px:110 }
 };
+const FAST_X = 5, FAST_MIN = 420; // hold-to-drop: 5x speed, at least 420 px/sec
 const ORB = 84, UNI = 100, UNI_BOTTOM = 30, FAMILIES = 10;
 
 const S = { level:'meadow', speed:'gentle', queue:[], idx:0, mainLen:FAMILIES*2, stars:0, firstTry:0, fixed:0,
-            missed:[], retryAdded:false, lane:1, orbs:[], mode:'idle', muted:false, last:0, q:null, timer:null };
+            missed:[], retryAdded:false, lane:1, orbs:[], mode:'idle', muted:false, last:0, q:null, timer:null, fast:false };
 
 const $ = id => document.getElementById(id);
 const sky = $('sky'), uni = $('uni');
@@ -332,6 +337,7 @@ function nextQuestion(){
 
 function endGame(){
   S.mode = 'idle';
+  setFast(false);
   clearOrbs();
   const best = Math.max(getBest(S.level), S.stars);
   setBest(S.level, best);
@@ -358,6 +364,7 @@ function endGame(){
 
 function goHome(){
   S.mode = 'idle';
+  setFast(false);
   clearTimeout(S.timer);
   clearOrbs();
   renderMenu();
@@ -385,7 +392,8 @@ function frame(t){
   if(S.mode==='play'){
     const H = sky.clientHeight;
     const uniTop = H - UNI_BOTTOM - UNI;
-    const speed = SPEEDS[S.speed].px;
+    const base = SPEEDS[S.speed].px;
+    const speed = S.fast ? Math.max(base*FAST_X, FAST_MIN) : base;
     S.orbs.forEach(o => {
       if(!o.alive) return;
       o.y += speed * dt;
@@ -436,11 +444,25 @@ sky.addEventListener('pointerdown', e => {
   S.lane = Math.max(0, Math.min(2, Math.floor((e.clientX - r.left) / (r.width/3))));
   placeUnicorn();
 });
+// Fast drop: hold Down arrow, Space, or S (or the ▼ Drop button) to make the stars fall fast.
+function isDropKey(e){ return e.key==='ArrowDown' || e.key===' ' || e.key==='Spacebar' || e.code==='Space' || e.key==='s' || e.key==='S'; }
+function setFast(on){ S.fast = on; $('dropBtn').classList.toggle('on', on); }
 document.addEventListener('keydown', e => {
   if(!$('game').classList.contains('show')) return;
   if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A'){ e.preventDefault(); moveLane(-1); }
   if(e.key==='ArrowRight' || e.key==='d' || e.key==='D'){ e.preventDefault(); moveLane(1); }
+  if(isDropKey(e)){ e.preventDefault(); if(S.mode!=='idle') setFast(true); }
 });
+document.addEventListener('keyup', e => {
+  if(isDropKey(e)){ if($('game').classList.contains('show')) e.preventDefault(); setFast(false); }
+});
+window.addEventListener('blur', () => setFast(false));
+const dropBtn = $('dropBtn');
+dropBtn.addEventListener('pointerdown', e => { e.preventDefault(); if(S.mode==='idle') return; try{ dropBtn.setPointerCapture(e.pointerId); }catch(err){} setFast(true); });
+['pointerup','pointercancel','lostpointercapture'].forEach(ev => dropBtn.addEventListener(ev, () => setFast(false)));
+dropBtn.addEventListener('contextmenu', e => e.preventDefault());
+// Keep Space from "clicking" whichever button was last tapped.
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if(b && $('game').classList.contains('show')) b.blur(); });
 window.addEventListener('resize', () => { placeUnicorn(); S.orbs.forEach(o => { if(o.alive) drawOrb(o); }); });
 
 renderMenu();
