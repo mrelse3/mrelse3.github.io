@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Food Truck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  body,button,input{font-family:'ABeeZee',Verdana,serif}
+  h1,h2,h3{font-family:'ABeeZee',Verdana,serif;font-weight:400}
+  b{font-weight:400;color:#a8442a}
+  .muted,.big-btn,.icon-btn{font-weight:400}
+  .menu-top{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;margin-bottom:18px}
+  .menu-top h1{font-size:34px}
+  .menu-top p{margin:8px 0 14px;font-size:18px}
+  .truck{width:100%;max-width:400px;display:block;margin:0 auto}
+  .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .lvl{text-align:left;background:var(--card);box-shadow:var(--shadow);border:4px solid transparent;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+  .lvl:hover{transform:translateY(-2px);border-color:var(--yellow)}
+  .lvl .ic{font-size:30px}
+  .lvl strong{font-size:20px;font-weight:400}
+  .lvl small{color:var(--muted);font-size:15px}
+  .lvl em{font-style:normal;font-size:15px;margin-top:6px}
+
+  .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .hud .chip{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .hud .sp{flex:1}
+  .dots{display:flex;gap:7px}
+  .dots span{width:13px;height:13px;border-radius:50%;background:#e0d9c8}
+  .dots span.done{background:var(--green)}
+  .dots span.now{background:var(--yellow);transform:scale(1.3)}
+
+  .order{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .order .who{font-size:44px;line-height:1;flex:none;text-align:center}
+  .order .who small{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+  .bubble{background:var(--yellow-soft);border-radius:18px;padding:12px 16px;font-size:21px;line-height:1.35;flex:1}
+  .hear-btn{flex:none;width:48px;height:48px;border-radius:50%;background:var(--yellow);font-size:22px}
+  .play{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+  .food{display:block;width:100%;max-height:300px}
+  .food .n{font:19px 'ABeeZee',Verdana,serif;text-anchor:middle;fill:var(--ink)}
+
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .12em}
+  .fr i{font-style:normal;padding:0 .22em}
+  .fr i:first-child{border-bottom:.09em solid currentColor}
+  .build{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .frac{display:grid;grid-template-columns:86px auto;column-gap:14px;align-items:center}
+  .slot{width:86px;height:70px;border-radius:16px;border:3px dashed #b9ad95;background:#fff;font-size:40px;color:var(--blue-dk)}
+  .slot.on{border:4px solid var(--blue);background:var(--blue-soft)}
+  .slot.bad{border-color:var(--coral);background:var(--coral-soft)}
+  .frac .ln{height:6px;background:var(--ink);border-radius:6px;margin:8px 0}
+  .frac .lb{font-size:16px;color:var(--muted);max-width:170px;line-height:1.25}
+  .keys{display:grid;grid-template-columns:repeat(4,58px);gap:8px}
+  .keys button{height:52px;border-radius:14px;background:#f1ece1;font-size:26px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+  .keys button:active{transform:translateY(2px)}
+  .check{background:var(--green-btn,#2f7d57);color:#fff;font-size:20px;padding:12px 34px;border-radius:16px}
+  .check:disabled{opacity:.4;cursor:default}
+  .choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .ch{min-width:120px;min-height:100px;padding:12px 18px;border-radius:18px;background:var(--blue-soft);color:var(--blue-dk);font-size:34px;border:4px solid transparent}
+  .ch.w{font-size:24px;min-height:70px}
+  .ch.p{width:230px;padding:12px;background:#fff;box-shadow:var(--shadow)}
+  .ch:hover:not(:disabled){border-color:var(--blue)}
+  .ch.no{opacity:.4}
+  .ch.yes{border-color:var(--green);background:var(--green-soft)}
+  .bigword{text-align:center;font-size:46px;color:var(--blue-dk);margin:6px 0 18px}
+  .tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+  .tiles>span{background:var(--coral-soft);border:3px solid var(--coral);color:#8f3f27;border-radius:14px;padding:8px 16px;font-size:28px}
+  .say{margin-top:14px;border-radius:14px;padding:12px 16px;text-align:center;font-size:18px}
+  .say:empty{display:none}
+  .say.bad{background:var(--coral-soft);color:#8f3f27}
+  .say.good{background:var(--green-soft);color:#1f5a3f}
+  .big-btn.go{background:#2f7d57}
+  .learn{text-align:center}
+  .learn .food{max-width:440px;max-height:260px;margin:0 auto}
+  .learn .txt{font-size:22px;min-height:96px;max-width:640px;margin:14px auto 0}
+  .learn .txt .fr{font-size:30px;color:#a8442a}
+  @media (max-width:760px){
+    .menu-top,.levels,.play{grid-template-columns:1fr}
+    .food{max-height:210px}
+    .bubble{font-size:18px}
+    .order .who{font-size:34px}
+    .ch.p{width:44%;min-width:0}
+    .bigword{font-size:36px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🚚 Fraction Food Truck</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/kit.js"></script>
+<script>
+  /* Fraction Food Truck: naming unit fractions, then naming any fraction.
+     Every fraction uses halves, thirds, fourths, sixths, or eighths. */
+  const DENS = [2,3,4,6,8];
+  const NUM = ['zero','one','two','three','four','five','six','seven','eight'];
+  const ONE = {2:'half',3:'third',4:'fourth',6:'sixth',8:'eighth'};
+  const MANY = {2:'halves',3:'thirds',4:'fourths',6:'sixths',8:'eighths'};
+  const words = (a, b) => NUM[a] + ' ' + (a === 1 ? ONE[b] : MANY[b]);
+  const fr = (a, b) => `<span class="fr" role="img" aria-label="${a} over ${b}"><i>${a}</i><i>${b}</i></span>`;
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = a => a[rnd(a.length)];
+
+  const FOODS = {
+    pizza:   {name:'pizza',    has:'pepperoni',     plain:'no pepperoni',     dens:DENS},
+    sub:     {name:'sandwich', has:'cheese',        plain:'no cheese',        dens:DENS},
+    brownie: {name:'brownie',  has:'pink frosting', plain:'no pink frosting', dens:[4,6,8]}
+  };
+  const WHO = [['👩','Sandy'],['👨','Mr. Horst'],['🧑‍🏫','Mr. Else'],['🐶','Landee']];
+
+  const LEVELS = {
+    unit: {ic:'🍕', name:'Stop 1: Unit Fractions', desc:'Name just 1 equal part', prize:'striped awning',
+           plan:['fair','build','build','read','fair','build','word','build']},
+    name: {ic:'🥪', name:'Stop 2: Name the Fraction', desc:'Name 2, 3, or more equal parts', prize:'party lights',
+           plan:['build','build','stack','build','word','build','read','stack']},
+    rush: {ic:'🔥', name:'Stop 3: Lunch Rush', desc:'Challenge! Everything mixed up', prize:'golden flag',
+           plan:['build','plain','fair','build','stack','plain','word','build','plain','read']}
+  };
+  const best = k => store.get('fracBest_' + k, 0);
+  const G = {level:'unit', list:[], i:0, stars:0, first:0};
+
+  /* ---------- food pictures ---------- */
+  // sizes = share of the whole for each part; on = which parts have the topping; nums = count the parts
+  function food(kind, sizes, on, nums, label){
+    const b = sizes.length;
+    let base = '', top = '', num = '', at = 0;
+    const tag = (x, y, i) => { if(nums) num += `<circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#1f2b3a" stroke-width="2"/><text class="n" x="${x}" y="${y + 7}">${i + 1}</text>`; };
+    const wrap = (w, h) => `<svg class="food" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label || 'food cut into parts'}">${base}${top}${num}</svg>`;
+    if(kind === 'pizza'){
+      const C = 130, R = 108, pt = (t, r) => { const a = (t * 360 - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+      base = `<circle cx="${C}" cy="${C}" r="122" fill="#c98542"/>`;
+      sizes.forEach((s, i) => {
+        const [x1,y1] = pt(at, R), [x2,y2] = pt(at + s, R), mid = at + s / 2;
+        base += `<path d="M${C} ${C} L${x1} ${y1} A${R} ${R} 0 ${s > .5 ? 1 : 0} 1 ${x2} ${y2} Z" fill="${on.includes(i) ? '#f5a03c' : '#ffe9a8'}" stroke="#7a4a1c" stroke-width="4" stroke-linejoin="round"/>`;
+        if(on.includes(i)){
+          const spots = b >= 8 ? [[0,.8],[0,.5]] : b === 6 ? [[-.22,.8],[.22,.8],[0,.5]] : [[-.28,.76],[.02,.8],[.3,.74],[-.12,.45],[.16,.46]];
+          spots.forEach(([o, r]) => { const [x,y] = pt(mid + o * s, R * r); top += `<circle cx="${x}" cy="${y}" r="${b >= 8 ? 11 : 12}" fill="#c4392b" stroke="#8f2419" stroke-width="2"/>`; });
+        }
+        const [nx,ny] = pt(mid, R * .64); tag(nx, ny, i); at += s;
+      });
+      return wrap(260, 260);
+    }
+    if(kind === 'brownie'){
+      const cols = b / 2, w = 330 / cols, h = 100;
+      base = `<rect x="4" y="4" width="352" height="222" rx="14" fill="#aeb7c0"/>`;
+      sizes.forEach((s, i) => {
+        const x = 15 + (i % cols) * w, y = 15 + Math.floor(i / cols) * h;
+        base += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on.includes(i) ? '#ff9fc6' : '#8b5a3a'}" stroke="#3d2412" stroke-width="4"/>`;
+        if(on.includes(i)) [[.22,.25,'#fff'],[.7,.2,'#2b5d8a'],[.25,.75,'#7b2fb8'],[.75,.72,'#fff'],[.5,.13,'#c4392b'],[.52,.87,'#2b5d8a']].forEach(([a,c,f], k) =>
+          top += `<rect x="${x + a * w - 7}" y="${y + c * h - 2.5}" width="14" height="5" rx="2.5" fill="${f}" transform="rotate(${k * 50} ${x + a * w} ${y + c * h})"/>`);
+        tag(x + w / 2, y + h / 2, i);
+      });
+      return wrap(360, 230);
+    }
+    // long sandwich
+    const W = 380, X = 10;
+    base = `<rect x="2" y="14" width="396" height="122" rx="22" fill="#b9773a"/>`;
+    sizes.forEach((s, i) => {
+      const x = X + at * W, w = s * W, yes = on.includes(i);
+      base += `<rect x="${x}" y="24" width="${w}" height="102" fill="${yes ? '#ffc928' : '#f3deb2'}" stroke="#7a4a1c" stroke-width="4"/>`;
+      if(yes) [[.25,.2,7],[.7,.3,6],[.3,.8,6],[.72,.76,8]].forEach(([a,c,r]) => top += `<circle cx="${x + a * w}" cy="${24 + c * 102}" r="${Math.min(r, w * .15)}" fill="#e09a00"/>`);
+      tag(x + w / 2, 75, i); at += s;
+    });
+    return wrap(400, 150);
+  }
+  const even = b => Array(b).fill(1 / b);
+  const UNEVEN = {2:[.28,.72], 3:[.18,.27,.55], 4:[.12,.38,.15,.35], 6:[.08,.24,.1,.26,.09,.23], 8:[.06,.18,.07,.19,.06,.19,.07,.18]};
+
+  function truck(){
+    const a = best('unit') > 0, l = best('name') > 0, f = best('rush') > 0;
+    const stripes = Array.from({length: 8}, (_, i) => `<path d="M${64 + i * 22} 62 h22 v20 a11 11 0 0 1 -22 0 Z" fill="${a ? (i % 2 ? '#fff' : '#e2704f') : '#d9d2c2'}" stroke="#8d8371" stroke-width="1.5"/>`).join('');
+    const lights = l ? Array.from({length: 9}, (_, i) => `<circle cx="${50 + i * 26}" cy="${i % 2 ? 37 : 31}" r="6" fill="${['#e2704f','#7b62b8','#3d9a6c'][i % 3]}"/>`).join('') : '';
+    return `<svg class="truck" viewBox="0 0 400 230" role="img" aria-label="Your food truck">
+      ${f ? '<path d="M52 26 V2" stroke="#5f6c7b" stroke-width="4"/><path d="M54 2 L88 11 L54 20 Z" fill="#f4b63f" stroke="#c98b12" stroke-width="2"/>' : ''}
+      <rect x="34" y="26" width="246" height="158" rx="16" fill="#f4b63f"/>
+      <path d="M280 70 h52 q12 0 18 12 l22 44 v58 h-92 Z" fill="#2b5d8a"/><path d="M294 84 h34 q6 0 9 6 l16 32 h-59 Z" fill="#cfe8f5"/>
+      <rect x="64" y="66" width="176" height="62" fill="#4a3524"/>
+      <text x="152" y="122" font-size="32" text-anchor="middle">🐶 👩 👨</text>${stripes}
+      <rect x="54" y="128" width="196" height="10" rx="4" fill="#fff"/>
+      <text x="156" y="158" font-size="19" text-anchor="middle" fill="#22496d" font-family="ABeeZee,Verdana,serif">Fraction Food Truck</text>
+      ${lights}
+      <rect x="28" y="182" width="350" height="10" rx="5" fill="#5f6c7b"/>
+      ${[92,318].map(x => `<circle cx="${x}" cy="194" r="28" fill="#1f2b3a"/><circle cx="${x}" cy="194" r="12" fill="#c7ced6"/>`).join('')}</svg>`;
+  }
+
+  /* ---------- menu ---------- */
+  function menu(){
+    if(canSpeak) speechSynthesis.cancel();
+    document.onkeydown = null;
+    $('#app').innerHTML = `
+      <div class="menu-top"><div><h1>Fraction Food Truck</h1>
+        <p>Hungry customers are in line! Name each fraction to fill their orders. Finish a stop to add something new to your truck.</p>
+        <button class="big-btn check" id="learn" style="background:var(--blue)">📖 Start here: What is a fraction?</button></div>${truck()}</div>
+      <div class="levels">${Object.keys(LEVELS).map(k => { const L = LEVELS[k];
+        return `<button class="lvl" data-k="${k}"><span class="ic">${L.ic}</span><strong>${L.name}</strong><small>${L.desc}</small>
+          <em>${best(k) ? `Best: ⭐ ${best(k)} of ${L.plan.length * 2}` : `🎁 Earn: ${L.prize}`}</em></button>`; }).join('')}</div>`;
+    $('#learn').onclick = () => learn(0);
+    document.querySelectorAll('.lvl').forEach(b => b.onclick = () => start(b.dataset.k));
+  }
+
+  /* ---------- the mini lesson ---------- */
+  const LESSON = [
+    {pic: () => food('pizza', [1], []), t: 'This is <b>1 whole</b> pizza. Nobody has cut it yet.'},
+    {pic: () => food('pizza', even(4), [], true), t: 'Now it is cut into <b>4 equal parts</b>. Equal means every part is the same size. We call these parts <b>fourths</b>.'},
+    {pic: () => food('pizza', UNEVEN[4], []), t: 'Uh oh! This pizza has 4 parts, but they are <b>not equal</b>. These are not fourths!'},
+    {pic: () => food('pizza', even(4), [0]), t: `<b>1</b> out of <b>4</b> equal parts has pepperoni. We write ${fr(1,4)} and say <b>one fourth</b>. Just 1 equal part is called a <b>unit fraction</b>.`,
+     s: '1 out of 4 equal parts has pepperoni. We write 1 over 4 and say one fourth. Just 1 equal part is called a unit fraction.'},
+    {pic: () => food('sub', even(6), [0]), t: `The <b>bottom number</b> tells how many equal parts are in the whole. The <b>top number</b> tells how many parts we are talking about. This is ${fr(1,6)}.`,
+     s: 'The bottom number tells how many equal parts are in the whole. The top number tells how many parts we are talking about. This is one sixth.'},
+    {pic: () => food('sub', even(6), [0,1,2,3,4]), t: `Now <b>5</b> parts have cheese. That is 5 of the ${fr(1,6)} pieces, so we write ${fr(5,6)} and say <b>five sixths</b>.`,
+     s: 'Now 5 parts have cheese. That is 5 of the one sixth pieces, so we write 5 over 6 and say five sixths.'}
+  ];
+  function learn(i){
+    const L = LESSON[i], last = i === LESSON.length - 1;
+    $('#app').innerHTML = `<div class="hud"><span class="chip">📖 What is a fraction?</span>
+        <div class="dots">${LESSON.map((_, k) => `<span class="${k < i ? 'done' : k === i ? 'now' : ''}"></span>`).join('')}</div><span class="sp"></span><button class="icon-btn" id="quit">🏠 Menu</button></div>
+      <div class="card learn">${L.pic()}<div class="txt">${L.t}</div>
+        <div class="row-btns">${i ? '<button class="big-btn soft" id="back">◀ Back</button>' : ''}
+        ${canSpeak ? '<button class="big-btn soft" id="hear">🔊 Read to me</button>' : ''}
+        <button class="big-btn go" id="nx">${last ? 'Start Stop 1 ▶' : 'Next ▶'}</button></div></div>`;
+    if(canSpeak) speechSynthesis.cancel();
+    $('#quit').onclick = menu;
+    if(i) $('#back').onclick = () => learn(i - 1);
+    if($('#hear')) $('#hear').onclick = () => say(L.s || L.t.replace(/<[^>]+>/g, ''));
+    $('#nx').onclick = () => last ? start('unit') : learn(i + 1);
+  }
+
+  /* ---------- making a round ---------- */
+  function start(k){
+    const L = LEVELS[k], list = [], used = {};
+    let who = shuffle(WHO), dens = [];
+    L.plan.forEach((type, n) => {
+      let Q, guard = 0;
+      do {
+        if(!dens.length) dens = shuffle(DENS);
+        const b = type === 'stack' ? pick([3,4,6,8]) : dens.shift();
+        const unit = k === 'unit' || type === 'fair' || b === 2 || (k === 'rush' && type !== 'stack' && Math.random() < .25);
+        const a = unit ? 1 : 2 + rnd(b - 2);
+        const kind = pick(Object.keys(FOODS).filter(f => FOODS[f].dens.includes(b)));
+        Q = {type, a, b, kind, miss: 0};
+      } while(guard++ < 60 && (used[type + Q.a + '/' + Q.b] || (type === 'stack' && Q.a < 2) || (k === 'name' && Q.a < 2)));
+      used[type + Q.a + '/' + Q.b] = 1;
+      Q.who = who[n % who.length];
+      const parts = Array.from({length: Q.b}, (_, i) => i);
+      const scatter = k === 'rush' ? shuffle(parts) : parts;
+      Q.on = scatter.slice(0, Q.a);
+      // "plain" asks about the parts WITHOUT the topping
+      if(type === 'plain') Q.on = scatter.slice(Q.a);
+      list.push(Q);
+    });
+    Object.assign(G, {level: k, list, i: 0, stars: 0, first: 0});
+    ask();
+  }
+
+  /* ---------- asking ---------- */
+  function shell(Q, text, spoken, inner){
+    $('#app').innerHTML = `<div class="hud"><span class="chip">${LEVELS[G.level].ic} ${LEVELS[G.level].name}</span>
+        <div class="dots">${G.list.map((_, k) => `<span class="${k < G.i ? 'done' : k === G.i ? 'now' : ''}"></span>`).join('')}</div>
+        <span class="sp"></span><span class="chip">⭐ ${G.stars}</span>
+        <button class="icon-btn" id="snd" aria-label="Sound on or off">${SOUND.on ? '🔊' : '🔇'}</button><button class="icon-btn" id="quit">🏠 Menu</button></div>
+      <div class="card"><div class="order"><div class="who">${Q.who[0]}<small>${Q.who[1]}</small></div><div class="bubble">${text}</div>
+        ${canSpeak ? '<button class="hear-btn" id="hear" aria-label="Read the question to me">🔊</button>' : ''}</div>
+        ${inner}<div class="say" id="say" role="status"></div><div class="row-btns" id="after"></div></div>`;
+    $('#quit').onclick = menu;
+    $('#snd').onclick = () => { $('#snd').textContent = SOUND.toggle() ? '🔊' : '🔇'; };
+    if($('#hear')) $('#hear').onclick = () => say(spoken);
+    window.scrollTo(0, 0);
+  }
+
+  function ask(){
+    if(canSpeak) speechSynthesis.cancel();
+    document.onkeydown = null;
+    const Q = G.list[G.i];
+    ({build: askBuild, plain: askBuild, fair: askFair, word: askWord, read: askRead, stack: askStack})[Q.type](Q);
+  }
+
+  function askBuild(Q){
+    const F = FOODS[Q.kind], topping = Q.type === 'plain' ? F.plain : F.has;
+    const label = {unit: [`parts with ${topping}`, 'equal parts in the whole'], name: ['top number: numerator', 'bottom number: denominator'], rush: ['','']}[G.level];
+    const pic = nums => food(Q.kind, even(Q.b), Q.on, nums, `${F.name} cut into equal parts, some with ${F.has}`);
+    const q = `What fraction of my ${F.name} has <b>${topping}</b>?`;
+    shell(Q, q, q.replace(/<[^>]+>/g, ''), `<div class="play"><div id="pic">${pic(false)}</div><div class="build">
+        <div class="frac"><button class="slot" id="s0" aria-label="top number"></button><span class="lb">${label[0]}</span>
+          <div class="ln"></div><span></span><button class="slot" id="s1" aria-label="bottom number"></button><span class="lb">${label[1]}</span></div>
+        <div class="keys">${[1,2,3,4,5,6,7,8].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>
+        <button class="check" id="check">Serve it! 🛎️</button></div></div>`);
+    const v = [0, 0]; let cur = 1, done = false;      // start on the bottom: count all the equal parts first
+    const draw = () => { [0,1].forEach(i => { $('#s' + i).textContent = v[i] || ''; $('#s' + i).className = 'slot' + (i === cur && !done ? ' on' : ''); }); $('#check').disabled = done || !v[0] || !v[1]; };
+    const put = n => { if(done) return; v[cur] = n; if(!v[1 - cur]) cur = 1 - cur; draw(); };
+    [0,1].forEach(i => $('#s' + i).onclick = () => { if(!done){ cur = i; draw(); } });
+    document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => put(+b.dataset.n));
+    const check = () => {
+      if(done || !v[0] || !v[1]) return;
+      const [t, m] = v;
+      if(t === Q.a && m === Q.b){ done = true; draw(); right(Q, `${Q.a} of the ${Q.b} equal parts ${Q.a === 1 ? 'has' : 'have'} ${topping}. That is ${fr(Q.a, Q.b)}, <b>${words(Q.a, Q.b)}</b>.`); return; }
+      Q.miss++;
+      let msg;
+      if(Q.miss >= 3) msg = `Let's do it together. Count all the parts: <b>${Q.b}</b> goes on the bottom. Count the parts with ${topping}: <b>${Q.a}</b> goes on top.`;
+      else if(t === Q.b && m === Q.a) msg = 'So close! Your numbers are flipped. The number of equal parts in the <b>whole</b> goes on the bottom.';
+      else if(t === Q.a && m === Q.b - Q.a) msg = `The top is right! For the bottom, count <b>every</b> part of the ${F.name}, even the ones with ${topping}.`;
+      else if(t === Q.b - Q.a && m === Q.b) msg = `The bottom is right! For the top, count only the parts with <b>${topping}</b>.`;
+      else if(m === Q.b) msg = `The bottom is right! Now count the parts with <b>${topping}</b> again.`;
+      else if(t === Q.a) msg = `The top is right! Now count <b>all</b> the equal parts in the whole ${F.name}.`;
+      else msg = `Count <b>all</b> the equal parts for the bottom. Then count just the parts with <b>${topping}</b> for the top.`;
+      if(Q.miss >= 2) $('#pic').innerHTML = pic(true);
+      wrong(msg);
+      if(t !== Q.a) $('#s0').classList.add('bad');
+      if(m !== Q.b) $('#s1').classList.add('bad');
+      cur = m !== Q.b ? 1 : 0;
+    };
+    $('#check').onclick = check;
+    document.onkeydown = e => { if(/^[1-8]$/.test(e.key)) put(+e.key); else if(e.key === 'Enter' && e.target.tagName !== 'BUTTON') check(); };
+    draw();
+  }
+
+  // opts: [{html, ok, why, cls, label}]
+  function choices(Q, text, spoken, above, opts, good){
+    shell(Q, text, spoken, `${above}<div class="choices">${opts.map((o, i) => `<button class="ch ${o.cls || ''}" data-i="${i}">${o.html}</button>`).join('')}</div>`);
+    document.querySelectorAll('.ch').forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if(o.ok){ document.querySelectorAll('.ch').forEach(x => x.disabled = true); b.classList.add('yes'); right(Q, good); }
+      else { Q.miss++; b.disabled = true; b.classList.add('no'); wrong(o.why); }
+    });
+  }
+
+  function askFair(Q){
+    const F = FOODS[Q.kind], kind = Q.kind === 'brownie' ? 'sub' : Q.kind, name = FOODS[kind].name;
+    const other = pick(DENS.filter(d => d !== Q.b && Math.abs(d - Q.b) <= 2));
+    const q = `Which ${name} is cut into <b>${MANY[Q.b]}</b>?`;
+    choices(Q, q, q.replace(/<[^>]+>/g, ''), '', shuffle([
+      {html: food(kind, even(Q.b), [], false, Q.b + ' parts, all the same size'), ok: true, cls: 'p'},
+      {html: food(kind, UNEVEN[Q.b], [], false, Q.b + ' parts, different sizes'), cls: 'p', why: `That one has ${Q.b} parts, but look at the sizes. ${MANY[Q.b][0].toUpperCase() + MANY[Q.b].slice(1)} must be <b>equal</b>!`},
+      {html: food(kind, even(other), [], false, other + ' parts, all the same size'), cls: 'p', why: `Those parts are equal, but count them. There are <b>${other}</b>.`}
+    ]), `Yes! It has <b>${Q.b} equal parts</b>. Each part is ${fr(1, Q.b)}, <b>${words(1, Q.b)}</b>.`);
+  }
+
+  function near(Q){ return shuffle(DENS.filter(d => d !== Q.b && d > Q.a)); }
+
+  function askWord(Q){
+    const [d] = near(Q), t = Q.a === 1 ? (Q.b === 2 ? null : 2) : 1;
+    const opts = [{html: fr(Q.a, Q.b), ok: true},
+      {html: fr(Q.b, Q.a), why: `Flip it! <b>${MANY[Q.b]}</b> means ${Q.b} equal parts in the whole, so ${Q.b} goes on the bottom.`}];
+    if(d) opts.push({html: fr(Q.a, d), why: `The bottom says ${d}. That would be <b>${MANY[d]}</b>.`});
+    if(t) opts.push({html: fr(t, Q.b), why: `The bottom is right! Now look at the first word: <b>${NUM[Q.a]}</b>.`});
+    const say1 = `My order says ${words(Q.a, Q.b)}. How do you write that fraction?`;
+    choices(Q, 'My order is written in words. How do you <b>write</b> that fraction?', say1, `<div class="bigword">${words(Q.a, Q.b)}</div>`, shuffle(opts), `Yes! <b>${words(Q.a, Q.b)}</b> is ${fr(Q.a, Q.b)}.`);
+  }
+
+  function askRead(Q){
+    const ds = near(Q), t = Q.a === 1 ? 2 : 1;
+    const opts = [{html: words(Q.a, Q.b), ok: true, cls: 'w'}];
+    if(Q.b !== 2) opts.push({html: words(t, Q.b), cls: 'w', why: `You got the bottom! Now check the <b>top number</b>. It is ${Q.a}.`});
+    if(Q.a > 2 && ds.length < 2) opts.push({html: words(Q.a - 1, Q.b), cls: 'w', why: `You got the bottom! Now check the <b>top number</b>. It is ${Q.a}.`});
+    ds.slice(0, Q.b === 2 ? 3 : 2).forEach(d => opts.push({html: words(Q.a, d), cls: 'w', why: `Look at the <b>bottom number</b>. It is ${Q.b}, not ${d}.`}));
+    choices(Q, 'How do you <b>say</b> this fraction?', `How do you say this fraction? The top number is ${Q.a}. The bottom number is ${Q.b}.`, `<div class="bigword" style="font-size:60px">${fr(Q.a, Q.b)}</div>`, shuffle(opts), `Yes! ${fr(Q.a, Q.b)} is <b>${words(Q.a, Q.b)}</b>.`);
+  }
+
+  function askStack(Q){
+    const opts = [{html: fr(Q.a, Q.b), ok: true},
+      {html: fr(Q.a, Q.a * Q.b), why: `The pieces are still <b>${MANY[Q.b]}</b>. The size of each piece did not change, so the bottom stays ${Q.b}.`},
+      {html: fr(Q.b, Q.a), why: `Flip it! Each piece is ${fr(1, Q.b)}, so ${Q.b} stays on the bottom.`},
+      {html: fr(1, Q.b), why: `That is just <b>1</b> piece. Count all of the pieces!`}];
+    choices(Q, `I have <b>${Q.a}</b> pieces. Each piece is ${fr(1, Q.b)} of a sandwich. What fraction do I have?`, `I have ${Q.a} pieces. Each piece is ${words(1, Q.b)} of a sandwich. What fraction do I have?`,
+      `<div class="tiles">${`<span>${fr(1, Q.b)}</span>`.repeat(Q.a)}</div>`, shuffle(opts), `Yes! ${Q.a} pieces of ${fr(1, Q.b)} make ${fr(Q.a, Q.b)}, <b>${words(Q.a, Q.b)}</b>.`);
+  }
+
+  /* ---------- feedback ---------- */
+  function wrong(msg){
+    sndWrong();
+    const s = $('#say'); s.className = 'say bad'; s.innerHTML = '🤔 ' + msg;
+    s.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+  function right(Q, msg){
+    const pts = Q.miss === 0 ? 2 : 1;
+    G.stars += pts; if(!Q.miss) G.first++;
+    document.onkeydown = null; sndRight();
+    const s = $('#say'); s.className = 'say good'; s.innerHTML = '⭐'.repeat(pts) + ' ' + msg;
+    $('#after').innerHTML = `<button class="big-btn go" id="next">${G.i === G.list.length - 1 ? '🏆 Finish' : 'Next customer ▶'}</button>`;
+    $('#next').onclick = () => { G.i++; G.i < G.list.length ? ask() : finish(); };
+    $('#next').focus({preventScroll: true});
+    $('#after').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+
+  function finish(){
+    const k = G.level, L = LEVELS[k], max = L.plan.length * 2, isNew = !best(k);
+    store.set('fracBest_' + k, Math.max(best(k), G.stars));
+    const st = G.stars >= max * .9 ? 3 : G.stars >= max * .7 ? 2 : 1;
+    const nextK = {unit: 'name', name: 'rush'}[k];
+    $('#app').innerHTML = `<div class="card" style="text-align:center">${truck()}
+        <div class="stars-big">${'⭐'.repeat(st)}${'<i>☆</i>'.repeat(3 - st)}</div>
+        <h2 style="font-size:28px">${G.first === G.list.length ? 'Perfect! Every order right on the first try!' : st > 1 ? 'Great work! The customers are happy!' : 'You served everyone! Play again to earn more stars.'}</h2>
+        <p style="font-size:18px;margin:8px 0 0">${isNew ? `🎁 Your truck earned a <b>${L.prize}</b>!<br>` : ''}${G.stars} of ${max} stars · Best: ${best(k)}</p>
+        <div class="row-btns" style="margin-top:18px"><button class="big-btn soft" id="lv">🏠 Menu</button><button class="big-btn soft" id="again">🔁 Play again</button>
+        ${nextK ? `<button class="big-btn go" id="nk">${LEVELS[nextK].name} ▶</button>` : ''}</div></div>`;
+    $('#lv').onclick = menu; $('#again').onclick = () => start(k);
+    if(nextK) $('#nk').onclick = () => start(nextK);
+    window.scrollTo(0, 0);
+    sndWin(); if(st >= 2) confetti();
+  }
+
+  menu();
+</script>
+</body>
+</html>
