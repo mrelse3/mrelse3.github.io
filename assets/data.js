@@ -1,6 +1,7 @@
 /* Turns SETTINGS (settings.js) into the data every page uses. You don't need to edit this file. */
 const GAMES = [
   { id: 'fractions',  icon: '🚚', subject: 'Math',     title: 'Fraction Food Truck',       blurb: 'Name unit fractions, then bigger ones, to fill each food order.' },
+  { id: 'compare',    icon: '🦋', subject: 'Math',     title: 'Butterfly Fraction Garden', blurb: 'Cross-multiply to compare fractions and put them in order.' },
   { id: 'math',       icon: '🏈', subject: 'Math',     title: 'Math Fact Battle',          blurb: "Beat football teams or cute math monsters with this week's facts." },
   { id: 'factfamily', icon: '🏠', subject: 'Math',     title: 'Fact Family Face-Off',      blurb: 'Use one fact to find the whole family. Pod battle or solo practice.' },
   { id: 'unicorn',    icon: '🦄', subject: 'Math',     title: "Artemis's Unicorn Catch",   blurb: 'Catch the star with the right × or ÷ answer.' },

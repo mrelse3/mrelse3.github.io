@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butterfly Fraction Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  :root{--L:#6a4fb0;--L-soft:#e6ddf8;--R:#b8501f;--R-soft:#ffe0cc}
+  body,button,input{font-family:'ABeeZee',Verdana,serif}
+  h1,h2,h3{font-family:'ABeeZee',Verdana,serif;font-weight:400}
+  b{font-weight:400;color:#a8442a}
+  .muted,.big-btn,.icon-btn{font-weight:400}
+  .big-btn.go{background:#2f7d57}
+  .menu-top{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;margin-bottom:18px}
+  .menu-top h1{font-size:34px}
+  .menu-top p{margin:8px 0 14px;font-size:18px}
+  .garden{display:block;width:100%;border-radius:22px;box-shadow:var(--shadow)}
+  .flit{transform-box:fill-box;transform-origin:center;animation:flit 1.6s ease-in-out infinite alternate}
+  @keyframes flit{from{transform:scaleX(1)}to{transform:scaleX(.72)}}
+  .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .lvl{text-align:left;background:var(--card);box-shadow:var(--shadow);border:4px solid transparent;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+  .lvl:hover{transform:translateY(-2px);border-color:var(--yellow)}
+  .lvl .ic{font-size:30px}
+  .lvl strong{font-size:19px;font-weight:400}
+  .lvl small{color:var(--muted);font-size:15px;flex:1}
+  .lvl em{font-style:normal;font-size:15px;margin-top:6px}
+
+  .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .hud .chip{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .hud .sp{flex:1}
+  .dots{display:flex;gap:7px}
+  .dots span{width:13px;height:13px;border-radius:50%;background:#e0d9c8}
+  .dots span.done{background:var(--green)}
+  .dots span.now{background:var(--yellow);transform:scale(1.3)}
+  .ask{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .bubble{background:var(--yellow-soft);border-radius:18px;padding:12px 16px;font-size:20px;line-height:1.35;flex:1}
+  .hear-btn{flex:none;width:48px;height:48px;border-radius:50%;background:var(--yellow);font-size:22px}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .12em}
+  .fr i{font-style:normal;padding:0 .22em}
+  .fr i:first-child{border-bottom:.09em solid currentColor}
+
+  .work{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center}
+  .fly{display:block;width:100%;max-width:440px;margin:0 auto}
+  .fly text{font-family:'ABeeZee',Verdana,serif;text-anchor:middle;fill:var(--ink)}
+  .fly .wing{transition:opacity .25s}
+  .step{font-size:19px;text-align:center;margin:0 0 10px;font-weight:400;font-family:inherit}
+  .step .fact{display:block;font-size:34px;margin-top:4px}
+  .keys{display:grid;grid-template-columns:repeat(4,62px);gap:8px;justify-content:center}
+  .keys button{height:50px;border-radius:14px;background:#f1ece1;font-size:25px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+  .keys button:active{transform:translateY(2px)}
+  .keys .ok{background:#2f7d57;color:#fff;grid-column:span 2;font-size:19px}
+  .keys .ok:disabled{opacity:.4}
+  .signs{display:flex;gap:10px;justify-content:center}
+  .signs button{width:112px;padding:8px 4px 10px;border-radius:18px;background:var(--blue-soft);color:var(--blue-dk);font-size:44px;line-height:1.1;border:4px solid transparent}
+  .signs small{display:block;font-size:14px;line-height:1.2}
+  .signs button:hover:not(:disabled){border-color:var(--blue)}
+  .signs button.no{opacity:.35}
+
+  .tray{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:104px}
+  .fc{width:88px;height:100px;border-radius:18px;background:#fff;border:3px solid var(--blue);color:var(--blue-dk);font-size:32px;box-shadow:var(--shadow)}
+  .fc:hover{background:var(--blue-soft)}
+  .row{display:flex;gap:10px;justify-content:center;align-items:center;margin:12px 0}
+  .row .end{font-size:16px;color:var(--muted);width:72px;text-align:center}
+  .slot{width:88px;height:100px;border-radius:18px;border:3px dashed #b9ad95;background:#fbf8f1;font-size:32px;color:var(--blue-dk)}
+  .slot.full{border:3px solid var(--blue);background:var(--blue-soft)}
+  .slot.bad{border-color:var(--coral);background:var(--coral-soft)}
+  .helper{border-top:2px solid var(--line);margin-top:14px;padding-top:12px}
+  .helper h3{font-size:18px;text-align:center;margin-bottom:10px}
+  .pairs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .pair{background:#f1ece1;border-radius:14px;padding:6px 12px;font-size:19px;border:3px solid transparent}
+  .pair:hover{border-color:var(--L)}
+  .pair.on{border-color:var(--L);background:var(--L-soft)}
+  .pair.done{background:var(--green-soft)}
+  .pair.hint{border-color:var(--coral)}
+  #bench{margin-top:12px}
+
+  .say{margin-top:14px;border-radius:14px;padding:12px 16px;text-align:center;font-size:18px}
+  .say:empty{display:none}
+  .say.bad{background:var(--coral-soft);color:#8f3f27}
+  .say.good{background:var(--green-soft);color:#1f5a3f}
+  .bars{max-width:520px;margin:12px auto 0;display:grid;gap:8px}
+  .bars div{display:flex;align-items:center;gap:12px;font-size:20px}
+  .bars .fr{width:34px;flex:none}
+  .bars svg{flex:1;display:block;min-width:0}
+  .learn{text-align:center}
+  .learn .pic{min-height:220px;display:grid;place-items:center}
+  .learn .fly{max-width:390px}
+  .learn .pic .bars{width:100%}
+  .learn .txt{font-size:21px;min-height:92px;max-width:680px;margin:12px auto 0}
+  @media (max-width:900px){.levels{grid-template-columns:1fr 1fr}}
+  @media (max-width:760px){
+    .menu-top,.work{grid-template-columns:1fr}
+    .bubble{font-size:18px}
+    .slot,.fc{width:64px;height:84px;font-size:25px}
+    .row{gap:6px;flex-wrap:wrap}
+    .row .end{width:100%}
+    .signs button{width:96px}
+  }
+  @media (max-width:480px){.levels{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🦋 Butterfly Fraction Garden</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/kit.js"></script>
+<script>
+  /* Butterfly Fraction Garden: compare and order fractions by cross-multiplying.
+     For a/b and c/d:  a × d is written above a/b,  and  c × b is written above c/d.
+     The greater product sits above the greater fraction. */
+  const DENS = [2,3,4,6,8];
+  const NUM = ['zero','one','two','three','four','five','six','seven','eight'];
+  const ONE = {2:'half',3:'third',4:'fourth',6:'sixth',8:'eighth'};
+  const MANY = {2:'halves',3:'thirds',4:'fourths',6:'sixths',8:'eighths'};
+  const words = f => NUM[f[0]] + ' ' + (f[0] === 1 ? ONE[f[1]] : MANY[f[1]]);
+  const fr = f => `<span class="fr" role="img" aria-label="${words(f)}"><i>${f[0]}</i><i>${f[1]}</i></span>`;
+  const cmp = (p, q) => Math.sign(p[0] * q[1] - q[0] * p[1]);
+  const SIGN = {'-1':'<', '0':'=', '1':'>'}, SAYS = {'-1':'is less than', '0':'is equal to', '1':'is greater than'};
+  const ESC = {'-1':'&lt;', '0':'=', '1':'&gt;'};
+  const strip = h => h.replace(/<span class="fr"[^>]*aria-label="([^"]+)".*?<\/span>/g, '$1').replace(/<[^>]+>/g, '');
+  const ALL = DENS.flatMap(b => Array.from({length: b - 1}, (_, i) => [i + 1, b]));
+  const rnd = n => Math.floor(Math.random() * n);
+
+  const LEVELS = {
+    learn2: {ic:'🐛', name:'1. Cross-Multiply', desc:'Compare two fractions, one step at a time', n:6},
+    comp:   {ic:'🌼', name:'2. Compare',        desc:'You find what to multiply', n:8},
+    ord3:   {ic:'🦋', name:'3. Put 3 in Order', desc:'Use cross-multiplying to order them', n:6},
+    ord4:   {ic:'👑', name:'4. Put 4 in Order', desc:'Challenge! Watch which way to order', n:5}
+  };
+  const GOAL = 24;
+  const best = k => store.get('cmpBest_' + k, 0);
+  const flock = () => store.get('cmpFlock', 0);
+  const G = {level:'learn2', list:[], i:0, stars:0, first:0, caught:0};
+
+  /* ---------- pictures ---------- */
+  function garden(){
+    const n = Math.min(GOAL, flock()), cols = ['#f4b63f','#e2704f','#7b62b8','#2b7fb8','#ef7fb0','#ffffff'];
+    let s = `<rect width="480" height="230" fill="#cdeaf5"/><circle cx="430" cy="42" r="24" fill="#ffd95e"/><path d="M0 172 Q120 142 250 170 T480 160 V230 H0 Z" fill="#8fce8a"/>`;
+    [[30,'#e2704f'],[95,'#7b62b8'],[165,'#ef7fb0'],[320,'#f4b63f'],[385,'#e2704f'],[450,'#7b62b8']].forEach(([x,c], i) => {
+      const y = 180 + (i % 2) * 12;
+      s += `<path d="M${x} ${y} V218" stroke="#2f7d3a" stroke-width="4"/>` + [0,72,144,216,288].map(a => `<ellipse cx="${x}" cy="${y - 9}" rx="6" ry="9" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="6" fill="#ffe08a"/>`;
+    });
+    s += '<text x="242" y="214" font-size="44" text-anchor="middle">🐶</text>';
+    for(let i = 0; i < n; i++){
+      const x = 32 + (i % 8) * 53 + (Math.floor(i / 8) % 2) * 18, y = 34 + Math.floor(i / 8) * 46 + (i * 17) % 20, c = cols[(i * 5 + Math.floor(i / 6)) % 6];
+      s += `<g class="flit" style="animation-delay:-${(i * .37) % 1.6}s"><g fill="${c}" stroke="#3b3346" stroke-width="1.5"><ellipse cx="${x - 8}" cy="${y - 5}" rx="9" ry="8"/><ellipse cx="${x + 8}" cy="${y - 5}" rx="9" ry="8"/><ellipse cx="${x - 6}" cy="${y + 6}" rx="6" ry="6"/><ellipse cx="${x + 6}" cy="${y + 6}" rx="6" ry="6"/></g><rect x="${x - 2}" y="${y - 11}" width="4" height="23" rx="2" fill="#3b3346"/></g>`;
+    }
+    return `<svg class="garden" viewBox="0 0 480 230" role="img" aria-label="Your garden with ${n} butterflies">${s}</svg>`;
+  }
+
+  // The cross-multiplying picture. o.l / o.r = products typed so far; o.on = 'l', 'r' or ''; o.sign = -1, 0, 1
+  function butterfly(p, q, o){
+    o = o || {};
+    const dim = s => o.on && o.on !== s ? .22 : 1;
+    const box = (x, v, s, c, soft) => o.noBox ? '' : `<rect x="${x - 42}" y="6" width="84" height="62" rx="15" fill="${v != null && v !== '' || o.on === s ? soft : '#fff'}" stroke="${c}" stroke-width="${o.on === s ? 5 : 3}" ${o.on === s || (v != null && v !== '') ? '' : 'stroke-dasharray="7 6"'}/><text x="${x}" y="49" font-size="36">${v == null ? '' : v}</text>`;
+    const wings = o.plain ? '' : `
+      <g class="wing" opacity="${dim('l')}"><ellipse cx="210" cy="178" rx="166" ry="36" transform="rotate(21.4 210 178)" fill="var(--L-soft)" fill-opacity=".8" stroke="var(--L)" stroke-width="4"/></g>
+      <g class="wing" opacity="${dim('r')}"><ellipse cx="210" cy="178" rx="166" ry="36" transform="rotate(-21.4 210 178)" fill="var(--R-soft)" fill-opacity=".8" stroke="var(--R)" stroke-width="4"/></g>`;
+    const f = (x, v) => `<text x="${x}" y="150" font-size="44">${v[0]}</text><rect x="${x - 27}" y="175" width="54" height="6" rx="3" fill="#1f2b3a"/><text x="${x}" y="235" font-size="44">${v[1]}</text>`;
+    const mid = o.sign != null ? `<circle cx="210" cy="178" r="34" fill="#fff" stroke="#2f7d57" stroke-width="5"/><text x="210" y="194" font-size="46">${ESC[o.sign]}</text>`
+      : `<circle cx="210" cy="178" r="26" fill="#fff" stroke="#8d8371" stroke-width="3"/><text x="210" y="190" font-size="32">?</text>`;
+    return `<svg class="fly" viewBox="0 ${o.noBox ? 84 : 0} 420 ${o.noBox ? 190 : 274}" role="img" aria-label="${words(p)} and ${words(q)}">${wings}${box(95, o.l, 'l', 'var(--L)', 'var(--L-soft)')}${box(325, o.r, 'r', 'var(--R)', 'var(--R-soft)')}${f(95, p)}${f(325, q)}${mid}</svg>`;
+  }
+
+  function bars(list, cut){
+    const cols = ['#a78bdb','#f0935f','#5fb3a0','#f4b63f'];
+    return `<div class="bars">${list.map((f, k) => {
+      const n = cut || f[1], on = f[0] * n / f[1];
+      return `<div>${fr(f)}<svg viewBox="0 0 400 34" role="img" aria-label="${words(f)} shaded">${Array.from({length: n}, (_, i) => `<rect x="${2 + i * 396 / n}" y="2" width="${396 / n}" height="30" fill="${i < on ? cols[k] : '#fff'}" stroke="#4a4338" stroke-width="2.5"/>`).join('')}</svg></div>`;
+    }).join('')}</div>`;
+  }
+
+  /* ---------- menu ---------- */
+  function hush(){ if(canSpeak) speechSynthesis.cancel(); document.onkeydown = null; }
+  function menu(){
+    hush();
+    const n = flock();
+    $('#app').innerHTML = `
+      <div class="menu-top"><div><h1>Butterfly Fraction Garden</h1>
+        <p>Which fraction is greater? Cross-multiply to find out! Every question you get right on the first try brings a butterfly to your garden.</p>
+        <button class="big-btn check" id="learn">📖 Start here: How to cross-multiply</button></div>
+        <div>${garden()}<p style="text-align:center;margin:8px 0 0">🦋 ${n >= GOAL ? `${n} butterflies! Your garden is full!` : `${n} of ${GOAL} butterflies`}</p></div></div>
+      <div class="levels">${Object.keys(LEVELS).map(k => { const L = LEVELS[k];
+        return `<button class="lvl" data-k="${k}"><span class="ic">${L.ic}</span><strong>${L.name}</strong><small>${L.desc}</small>
+          <em>${best(k) ? `Best: ⭐ ${best(k)} of ${L.n * 2}` : 'Not played yet'}</em></button>`; }).join('')}</div>`;
+    $('#learn').onclick = () => learn(0);
+    document.querySelectorAll('.lvl').forEach(b => b.onclick = () => start(b.dataset.k));
+  }
+
+  /* ---------- mini lesson ---------- */
+  const A = [2,3], B = [3,4];
+  const LESSON = [
+    {pic: () => butterfly(A, B, {plain: true, noBox: true}), t: `Which is greater, ${fr(A)} or ${fr(B)}? The parts are different sizes, so it is hard to tell. <b>Cross-multiplying</b> can help!`},
+    {pic: () => butterfly(A, B, {l: 8, on: 'l'}), t: `Follow the purple wing. Multiply the <b>top</b> of ${fr(A)} by the <b>bottom</b> of ${fr(B)}. 2 × 4 = 8. Write 8 above ${fr(A)}.`},
+    {pic: () => butterfly(A, B, {l: 8, r: 9, on: 'r'}), t: `Now follow the orange wing. Multiply the <b>top</b> of ${fr(B)} by the <b>bottom</b> of ${fr(A)}. 3 × 3 = 9. Write 9 above ${fr(B)}.`},
+    {pic: () => butterfly(A, B, {l: 8, r: 9, sign: -1}), t: `Compare the two products. 8 is less than 9, so ${fr(A)} is <b>less than</b> ${fr(B)}. The greater product is above the greater fraction!`},
+    {pic: () => bars([A, B], 12), t: `Why does it work? Cut both bars into <b>12 equal parts</b>, because 3 × 4 = 12. ${fr(A)} fills 8 parts and ${fr(B)} fills 9 parts. Those are our products!`},
+    {pic: () => bars([[1,2], A, B]), t: `To put fractions in <b>order</b>, compare two at a time. ${fr([1,2])} is less than ${fr(A)}, and ${fr(A)} is less than ${fr(B)}.`}
+  ];
+  function learn(i){
+    hush();
+    const L = LESSON[i], last = i === LESSON.length - 1;
+    $('#app').innerHTML = `<div class="hud"><span class="chip">📖 How to cross-multiply</span>
+        <div class="dots">${LESSON.map((_, k) => `<span class="${k < i ? 'done' : k === i ? 'now' : ''}"></span>`).join('')}</div><span class="sp"></span><button class="icon-btn" id="quit">🏠 Menu</button></div>
+      <div class="card learn"><div class="pic">${L.pic()}</div><div class="txt">${L.t.replace(/(\d+) × (\d+) = (\d+)/g, "<span style=\"white-space:nowrap\">$&</span>")}</div>
+        <div class="row-btns">${i ? '<button class="big-btn soft" id="back">◀ Back</button>' : ''}
+        ${canSpeak ? '<button class="big-btn soft" id="hear">🔊 Read to me</button>' : ''}
+        <button class="big-btn go" id="nx">${last ? 'Start Level 1 ▶' : 'Next ▶'}</button></div></div>`;
+    $('#quit').onclick = menu;
+    if(i) $('#back').onclick = () => learn(i - 1);
+    if($('#hear')) $('#hear').onclick = () => say(speak(L.t));
+    $('#nx').onclick = () => last ? start('learn2') : learn(i + 1);
+  }
+  const speak = h => strip(h).replace(/×/g, 'times').replace(/=/g, 'equals');
+
+  /* ---------- making a round ---------- */
+  const EQUALS = [[[1,2],[2,4]],[[1,2],[3,6]],[[1,2],[4,8]],[[1,3],[2,6]],[[2,3],[4,6]],[[1,4],[2,8]],[[3,4],[6,8]],[[2,4],[3,6]],[[2,4],[4,8]],[[3,6],[4,8]]];
+  function pairQ(seen){
+    for(;;){
+      const [p, q] = shuffle(ALL).slice(0, 2), key = [p, q].map(String).sort().join('|');
+      if(p[1] === q[1] || cmp(p, q) === 0 || seen.has(key)) continue;
+      seen.add(key); return {f: [p, q], miss: 0};
+    }
+  }
+  function orderQ(n, seen, desc){
+    for(;;){
+      const f = shuffle(ALL).slice(0, n), key = f.map(String).sort().join('|');
+      if(seen.has(key)) continue;
+      if(f.some((p, i) => f.some((q, j) => i < j && cmp(p, q) === 0))) continue;       // no ties
+      if(new Set(f.map(x => x[1])).size < Math.min(n, 3)) continue;                      // different denominators
+      const want = f.slice().sort(cmp); if(desc) want.reverse();
+      if(String(want) === String(f)) continue;                                          // not already in order
+      seen.add(key); return {f, want, desc, notes: {}, miss: 0};
+    }
+  }
+  function start(k){
+    const n = LEVELS[k].n, seen = new Set(), list = [];
+    if(k === 'learn2' || k === 'comp'){
+      const eq = shuffle(EQUALS).slice(0, k === 'comp' ? 2 : 1), at = shuffle(Array.from({length: n - 1}, (_, i) => i + 1)).slice(0, eq.length);
+      for(let i = 0; i < n; i++) list.push(at.includes(i) ? {f: shuffle(eq.pop()), miss: 0} : pairQ(seen));
+    } else for(let i = 0; i < n; i++) list.push(orderQ(k === 'ord3' ? 3 : 4, seen, k === 'ord4' ? i % 2 === 1 : i >= 4));
+    Object.assign(G, {level: k, list, i: 0, stars: 0, first: 0, caught: 0});
+    ask();
+  }
+
+  function shell(text, inner){
+    $('#app').innerHTML = `<div class="hud"><span class="chip">${LEVELS[G.level].ic} ${LEVELS[G.level].name}</span>
+        <div class="dots">${G.list.map((_, k) => `<span class="${k < G.i ? 'done' : k === G.i ? 'now' : ''}"></span>`).join('')}</div>
+        <span class="sp"></span><span class="chip">⭐ ${G.stars}</span><span class="chip">🦋 ${G.caught}</span>
+        <button class="icon-btn" id="snd" aria-label="Sound on or off">${SOUND.on ? '🔊' : '🔇'}</button><button class="icon-btn" id="quit">🏠 Menu</button></div>
+      <div class="card"><div class="ask"><div class="bubble">${text}</div>${canSpeak ? '<button class="hear-btn" id="hear" aria-label="Read the question to me">🔊</button>' : ''}</div>
+        ${inner}<div class="say" id="say" role="status"></div><div id="proof"></div><div class="row-btns" id="after"></div></div>`;
+    $('#quit').onclick = menu;
+    $('#snd').onclick = () => { $('#snd').textContent = SOUND.toggle() ? '🔊' : '🔇'; };
+    if($('#hear')) $('#hear').onclick = () => say(speak(text));
+    window.scrollTo(0, 0);
+  }
+
+  function ask(){
+    hush();
+    const Q = G.list[G.i];
+    if(Q.want) return askOrder(Q);
+    shell(`Compare ${fr(Q.f[0])} and ${fr(Q.f[1])}. Cross-multiply, then choose the sign.`, '<div id="bench"></div>');
+    bench($('#bench'), Q.f[0], Q.f[1], G.level === 'learn2', () => { Q.miss++; }, s => right(Q,
+      `${Q.f[0][0] * Q.f[1][1]} ${SAYS[s]} ${Q.f[1][0] * Q.f[0][1]}, so ${fr(Q.f[0])} <b>${SAYS[s]}</b> ${fr(Q.f[1])}.`, Q.f));
+  }
+
+  /* ---------- the cross-multiplying workbench (used by every level) ---------- */
+  function bench(host, p, q, guided, onMiss, onDone){
+    const S = {l: '', r: '', on: 'l', tries: 0};
+    const top = () => S.on === 'l' ? p : q, other = () => S.on === 'l' ? q : p;
+    const goal = () => top()[0] * other()[1];
+    const hint = () => guided || S.tries >= 2;
+    function draw(){
+      const color = S.on === 'l' ? 'purple' : 'orange', c = S.on === 'l' ? 'var(--L)' : 'var(--R)';
+      host.innerHTML = `<div class="work"><div>${butterfly(p, q, S)}</div><div>
+        <p class="step">${guided ? `Step ${S.on === 'l' ? 1 : 2}: ` : ''}Multiply the numbers on the <span style="color:${c}">${color} wing</span>.
+          <span class="fact" style="color:${c}">${hint() ? `${top()[0]} × ${other()[1]}` : '? × ?'} = ${S[S.on] || '?'}</span></p>
+        <div class="keys">${[1,2,3,4,5,6,7,8,9,0].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="ok" id="ok" ${S[S.on] ? '' : 'disabled'}>Check ✓</button><button data-n="x" aria-label="Erase" style="grid-column:2 / span 2">⌫ Erase</button></div></div></div>`;
+      host.querySelectorAll('[data-n]').forEach(b => b.onclick = () => key(b.dataset.n));
+      $('#ok').onclick = check;
+    }
+    function key(n){
+      if(n === 'x') S[S.on] = S[S.on].slice(0, -1);
+      else if(S[S.on].length < 2) S[S.on] = (S[S.on] === '0' ? '' : S[S.on]) + n;
+      draw();
+    }
+    function check(){
+      if(!S[S.on]) return;
+      const v = +S[S.on], t = top(), o = other(), good = goal();
+      if(v === good){
+        clear(); beep([600], .08); S.tries = 0;
+        if(S.on === 'l'){ S.on = 'r'; draw(); } else signs();
+        return;
+      }
+      S.tries++; onMiss(); S[S.on] = ''; draw();
+      wrong(S.tries >= 3 ? `Let's do it together: ${t[0]} × ${o[1]} = <b>${good}</b>. Type ${good}.`
+        : v === t[0] * t[1] ? `You multiplied ${t[0]} × ${t[1]}, but those are in the <b>same</b> fraction. Follow the wing across to the other fraction.`
+        : v === o[0] * t[1] ? `That goes with the <b>other</b> wing. Start at the top of ${fr(t)} and go across to the bottom of ${fr(o)}.`
+        : v === t[0] * o[0] ? `Those are both <b>top</b> numbers. Go from the top of ${fr(t)} to the <b>bottom</b> of ${fr(o)}.`
+        : v === t[1] * o[1] ? `Those are both <b>bottom</b> numbers. Start at the <b>top</b> of ${fr(t)}.`
+        : v === t[0] + o[1] ? `It looks like you added. We need to <b>multiply</b> ${t[0]} × ${o[1]}.`
+        : `Follow the wing and try again. What is <b>${t[0]} × ${o[1]}</b>?`);
+    }
+    function signs(){
+      document.onkeydown = null;
+      const s = cmp(p, q);
+      host.innerHTML = `<div class="work"><div>${butterfly(p, q, {l: S.l, r: S.r})}</div><div>
+        <p class="step">${guided ? 'Step 3: ' : ''}Compare the products. Which sign goes in the middle?</p>
+        <div class="signs">${[-1,0,1].map(v => `<button data-s="${v}">${ESC[v]}<small>${SAYS[v]}</small></button>`).join('')}</div></div></div>`;
+      host.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+        if(+b.dataset.s === s){
+          clear();
+          host.innerHTML = `<div style="max-width:440px;margin:0 auto">${butterfly(p, q, {l: S.l, r: S.r, sign: s})}</div>`;
+          onDone(s); return;
+        }
+        b.disabled = true; b.classList.add('no'); onMiss();
+        wrong(s === 0 ? `Look at the products: ${S.l} and ${S.r}. They are the <b>same</b>!`
+          : `Look at the products: ${S.l} and ${S.r}. Which one is greater? The open side of the sign faces the <b>greater</b> number.`);
+      });
+    }
+    document.onkeydown = e => { if(/^\d$/.test(e.key)) key(e.key); else if(e.key === 'Backspace'){ e.preventDefault(); key('x'); } else if(e.key === 'Enter'){ e.preventDefault(); check(); } };
+    draw();
+  }
+
+  /* ---------- ordering ---------- */
+  function askOrder(Q){
+    const n = Q.f.length, ends = Q.desc ? ['greatest','least'] : ['least','greatest'];
+    const slots = Array(n).fill(null);
+    let done = false, open = null, hint = '';
+    const pairs = []; Q.f.forEach((p, i) => Q.f.forEach((q, j) => { if(i < j) pairs.push([i, j]); }));
+    shell(`Put these fractions in order from <b>${ends[0]}</b> to <b>${ends[1]}</b>.`,
+      `<div class="tray" id="tray"></div><div class="row" id="row"></div><div class="row-btns" style="margin:0" id="chk"></div>
+       <div class="helper" id="helper"><h3>Not sure? Tap a pair to cross-multiply it.</h3><div class="pairs" id="pairs"></div><div id="bench"></div></div>`);
+    function draw(){
+      $('#tray').innerHTML = Q.f.map((f, i) => slots.includes(i) ? '' : `<button class="fc" data-c="${i}">${fr(f)}</button>`).join('');
+      $('#row').innerHTML = `<span class="end">${ends[0]}</span>${slots.map((c, i) => `<button class="slot ${c == null ? '' : 'full'}" data-s="${i}" aria-label="Spot ${i + 1}${c == null ? ', empty' : ''}">${c == null ? '' : fr(Q.f[c])}</button>`).join('')}<span class="end">${ends[1]}</span>`;
+      const full = !slots.includes(null);
+      $('#tray').style.display = full ? 'none' : '';
+      $('#chk').innerHTML = full && !done ? '<button class="big-btn go" id="chkb">Check my order ✓</button>' : '';
+      if(done) return;
+      document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { slots[slots.indexOf(null)] = +b.dataset.c; beep([520], .05); clear(); draw(); });
+      document.querySelectorAll('#row [data-s]').forEach(b => b.onclick = () => { slots[+b.dataset.s] = null; draw(); });
+      if(full) $('#chkb').onclick = check;
+    }
+    function drawPairs(){
+      $('#pairs').innerHTML = pairs.map(([i, j]) => { const k = i + '-' + j, s = Q.notes[k];
+        return `<button class="pair ${s != null ? 'done' : ''} ${open === k ? 'on' : ''} ${hint === k ? 'hint' : ''}" data-p="${k}">${fr(Q.f[i])} ${s != null ? ESC[s] : '?'} ${fr(Q.f[j])}</button>`; }).join('');
+      document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPair(b.dataset.p));
+    }
+    function openPair(k){
+      const [i, j] = k.split('-').map(Number);
+      open = k; clear(); drawPairs();
+      bench($('#bench'), Q.f[i], Q.f[j], false, () => {}, s => {      // practice here never costs stars
+        Q.notes[k] = s; hint = ''; sndRight(); document.onkeydown = null; drawPairs();
+        note(`${fr(Q.f[i])} <b>${SAYS[s]}</b> ${fr(Q.f[j])}. Use that to help you put them in order!`);
+      });
+      $('#bench').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    }
+    function check(){
+      const got = slots.map(c => Q.f[c]);
+      const bad = got.findIndex((f, i) => i < n - 1 && cmp(f, got[i + 1]) !== (Q.desc ? 1 : -1));
+      if(bad < 0){
+        done = true; hush(); draw(); $('#helper').remove();
+        const s = Q.desc ? 1 : -1;
+        right(Q, got.map(fr).join(` ${ESC[s]} `) + ` is in order from ${ends[0]} to ${ends[1]}.`, got);
+        return;
+      }
+      Q.miss++;
+      const a = slots[bad], b = slots[bad + 1], k = Math.min(a, b) + '-' + Math.max(a, b);
+      const back = got.every((f, i) => String(f) === String(Q.want[n - 1 - i]));
+      if(Q.notes[k] == null && !back){ hint = k; openPair(k); }
+      wrong(back ? `Your order is backwards! This time, start with the <b>${ends[0]}</b>.`
+        : Q.miss >= 3 ? `Let's do it together. The ${ends[0]} is ${fr(Q.want[0])}, and next is ${fr(Q.want[1])}.`
+        : Q.notes[k] != null ? `Check ${fr(Q.f[a])} and ${fr(Q.f[b])}. Look at what you found when you cross-multiplied them.`
+        : `Check ${fr(Q.f[a])} and ${fr(Q.f[b])}. Cross-multiply them to see which is greater. Tap a spot to move a fraction.`);
+      document.querySelectorAll('#row [data-s]').forEach((x, i) => { if(i === bad || i === bad + 1) x.classList.add('bad'); });
+    }
+    draw(); drawPairs();
+  }
+
+  /* ---------- feedback ---------- */
+  function clear(){ $('#say').className = 'say'; $('#say').innerHTML = ''; }
+  function note(msg){ $('#say').className = 'say good'; $('#say').innerHTML = '🦋 ' + msg; }
+  function wrong(msg){
+    sndWrong();
+    const s = $('#say'); s.className = 'say bad'; s.innerHTML = '🤔 ' + msg;
+    s.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+  function right(Q, msg, list){
+    const pts = Q.miss ? 1 : 2;
+    G.stars += pts;
+    if(!Q.miss){ G.first++; G.caught++; store.set('cmpFlock', flock() + 1); }
+    document.onkeydown = null; sndRight();
+    const s = $('#say'); s.className = 'say good'; s.innerHTML = '⭐'.repeat(pts) + (Q.miss ? ' ' : '🦋 ') + msg;
+    $('#proof').innerHTML = bars(list);
+    $('#after').innerHTML = `<button class="big-btn go" id="next">${G.i === G.list.length - 1 ? '🏆 Finish' : 'Next ▶'}</button>`;
+    $('#next').onclick = () => { G.i++; G.i < G.list.length ? ask() : finish(); };
+    $('#next').focus({preventScroll: true});
+    $('#after').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+
+  function finish(){
+    const k = G.level, L = LEVELS[k], max = L.n * 2, keys = Object.keys(LEVELS), nk = keys[keys.indexOf(k) + 1];
+    store.set('cmpBest_' + k, Math.max(best(k), G.stars));
+    const st = G.stars >= max * .9 ? 3 : G.stars >= max * .7 ? 2 : 1;
+    $('#app').innerHTML = `<div class="card" style="text-align:center"><div style="max-width:460px;margin:0 auto">${garden()}</div>
+        <div class="stars-big">${'⭐'.repeat(st)}${'<i>☆</i>'.repeat(3 - st)}</div>
+        <h2 style="font-size:28px">${G.first === L.n ? 'Perfect! Every one right on the first try!' : st > 1 ? 'Great work! Your garden is growing!' : 'You finished! Play again to earn more stars.'}</h2>
+        <p style="font-size:18px;margin:8px 0 0">${G.stars} of ${max} stars · Best: ${best(k)}<br>🦋 ${G.caught} new ${G.caught === 1 ? 'butterfly' : 'butterflies'} · ${flock()} in all</p>
+        <div class="row-btns" style="margin-top:18px"><button class="big-btn soft" id="lv">🏠 Menu</button><button class="big-btn soft" id="again">🔁 Play again</button>
+        ${nk ? `<button class="big-btn go" id="nk">${LEVELS[nk].name} ▶</button>` : ''}</div></div>`;
+    $('#lv').onclick = menu; $('#again').onclick = () => start(k);
+    if(nk) $('#nk').onclick = () => start(nk);
+    window.scrollTo(0, 0);
+    sndWin(); if(st >= 2) confetti();
+  }
+
+  menu();
+</script>
+</body>
+</html>
