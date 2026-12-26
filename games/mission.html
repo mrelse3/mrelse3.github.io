@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/theme.css?v=2">
 <style>
-  .sky{background-color:#16263d;background-image:radial-gradient(1.6px 1.6px at 12% 22%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 30% 70%,#fff 50%,transparent 52%),radial-gradient(2px 2px at 48% 18%,#fde9b4 50%,transparent 52%),radial-gradient(1.2px 1.2px at 66% 54%,#fff 50%,transparent 52%),radial-gradient(1.6px 1.6px at 84% 30%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 90% 80%,#fde9b4 50%,transparent 52%),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent 52%);color:#fff}
+  .sky{background-color:#1a1a1c;background-image:radial-gradient(1.6px 1.6px at 12% 22%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 30% 70%,#fff 50%,transparent 52%),radial-gradient(2px 2px at 48% 18%,#ffffff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 66% 54%,#fff 50%,transparent 52%),radial-gradient(1.6px 1.6px at 84% 30%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 90% 80%,#ffffff 50%,transparent 52%),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent 52%);color:#fff}
   .hero{display:flex;align-items:center;gap:20px;border-radius:var(--r);padding:22px 24px}
   .hero h1{font-size:30px}
-  .hero p{margin:6px 0 10px;color:#d7e2ee;font-weight:700;max-width:52ch}
+  .hero p{margin:6px 0 10px;color:#d9d9dd;font-weight:700;max-width:52ch}
   .tally{display:flex;gap:10px;flex-wrap:wrap}
   .tally span{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font-weight:800;font-size:15px}
   .hero-art{width:78px;flex:none;animation:bob 2.6s ease-in-out infinite}
@@ -23,12 +23,12 @@
   .tile .ic{font-size:32px;line-height:1.2}
   .tile b{font-size:17px;line-height:1.2}
   .tile small{font-weight:800;color:var(--muted);font-size:14px}
-  .tile small i{font-style:normal;color:#c9c1b0}
+  .tile small i{font-style:normal;color:#a9aab0}
   .tile.next{border-color:var(--yellow);background:var(--yellow-soft)}
   .tile.done{background:var(--green-soft)}
   .play{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-  .stepchip{background:#16263d;color:#fff;font-weight:800;border-radius:999px;padding:6px 16px;font-size:15px}
+  .stepchip{background:#1a1a1c;color:#fff;font-weight:800;border-radius:999px;padding:6px 16px;font-size:15px}
   .art-head{display:flex;align-items:center;gap:12px}
   .art-head .ic{font-size:34px}
   .art-head h2{font-size:24px;flex:1}
@@ -40,23 +40,23 @@
   .tip{margin:4px 0 0;font-weight:700;color:var(--muted)}
   .opts{display:grid;gap:10px;margin-top:12px}
   .opt{text-align:left;background:var(--blue-soft);color:var(--blue-dk);font-weight:800;font-size:17px;line-height:1.35;padding:14px 16px;border-radius:14px;border:3px solid transparent}
-  .opt:hover:not(:disabled){border-color:var(--blue)}
+  .opt:hover:not(:disabled){border-color:var(--ink)}
   .opt:disabled{cursor:default}
   .opt.ok{background:var(--green);color:#fff}
-  .opt.no{background:#f1ece2;color:#9a9284;text-decoration:line-through}
+  .opt.no{background:#efeff1;color:#a9aab0;text-decoration:line-through}
   .say{margin-top:12px;font-weight:800;border-radius:14px;padding:10px 14px}
   .say:empty{display:none}
-  .say.bad{background:var(--coral-soft);color:#8f3f27}
+  .say.bad{background:var(--coral-soft);color:#8f0d20}
   .say.good{background:var(--green-soft);color:#24684a}
   .pad{border-radius:var(--r);padding:16px;position:sticky;top:64px;overflow:hidden}
   .mi{background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.35);border-radius:14px;padding:8px 12px;font-weight:800;font-size:15px;line-height:1.3;margin-bottom:8px}
-  .mi span{display:block;font-size:12px;color:#aebdcc;margin-bottom:2px}
-  .mi.on{background:var(--yellow);border:2px solid var(--yellow);color:var(--blue-dk)}
-  .mi.on span{color:#7a5a12}
+  .mi span{display:block;font-size:12px;color:#d9d9dd;margin-bottom:2px}
+  .mi.on{background:#fff;border:2px solid #fff;color:var(--ink)}
+  .mi.on span{color:#c8102e}
   .launch{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:16px;height:210px;margin-top:6px}
   .rocket{width:86px}
   .rocket .win{transition:fill .4s}
-  .rocket.lit .win{fill:#f4b63f}
+  .rocket.lit .win{fill:#ffd45e}
   .flame{opacity:0;transform-origin:60px 168px}
   .rocket.ready .flame{opacity:.55;animation:flick .18s infinite alternate}
   .rocket.go .flame{opacity:1;animation:flick .1s infinite alternate}
@@ -65,12 +65,12 @@
   @keyframes lift{0%,12%{transform:translate(0,0)}4%,8%{transform:translate(-2px,2px)}100%{transform:translate(0,-560px)}}
   .tanks{display:flex;gap:7px;align-items:flex-end;padding-bottom:4px}
   .tank{width:24px;height:104px;border-radius:12px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.4);position:relative;overflow:hidden}
-  .tank i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f4b63f,#e2704f);transition:height .8s ease-out}
+  .tank i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f0465c,#c8102e);transition:height .8s ease-out}
   .tank.full i{height:100%}
-  .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-size:96px;font-weight:700;color:var(--yellow);pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.25)}
-  .ground{height:10px;border-radius:999px;background:#2e4462}
+  .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-size:96px;font-weight:700;color:#fff;pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .ground{height:10px;border-radius:999px;background:#3a3a3e}
   .status{text-align:center;font-weight:800;margin-top:10px}
-  .launch-btn{width:100%;margin-top:12px;background:var(--yellow);color:var(--blue-dk);font-size:21px}
+  .launch-btn{width:100%;margin-top:12px;background:var(--blue);color:#fff;font-size:21px}
   @media (prefers-reduced-motion:reduce){ .rocket.go{animation:none;opacity:0;transition:opacity .6s} .hero-art,.rocket .flame{animation:none} }
   @media (max-width:760px){
     .hero{flex-direction:column;text-align:center}
@@ -84,11 +84,11 @@
 </style>
 </head>
 <body>
-<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🚀 Main Idea Mission Control</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🚀 Main Idea Mission Control</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
 <main class="wrap" id="app"></main>
 <script src="../settings.js"></script>
 <script src="../assets/data.js"></script>
-<script src="../assets/kit.js"></script>
+<script src="../assets/kit.js?v=2"></script>
 <script>
   /* Main Idea Mission Control — informational passages (about 550–700L).
      Each mission has 3 checks that fill the rocket's fuel tanks:
@@ -159,10 +159,10 @@
   ];
   const ROCKET = `<svg viewBox="0 0 120 190" aria-hidden="true">
     <path class="flame" d="M46 150 Q60 196 74 150 Z" fill="#f4b63f"/><path class="flame" d="M52 150 Q60 178 68 150 Z" fill="#e2704f"/>
-    <path d="M60 6 C86 30 92 80 86 140 L34 140 C28 80 34 30 60 6 Z" fill="#eef2f7" stroke="#2e4462" stroke-width="4"/>
-    <circle class="win" cx="60" cy="66" r="15" fill="#8fb3d9" stroke="#2e4462" stroke-width="4"/>
-    <path d="M34 104 L12 148 L36 140 Z M86 104 L108 148 L84 140 Z" fill="#e2704f" stroke="#2e4462" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M44 140 L76 140 L72 152 L48 152 Z" fill="#5f6c7b"/></svg>`;
+    <path d="M60 6 C86 30 92 80 86 140 L34 140 C28 80 34 30 60 6 Z" fill="#eef2f7" stroke="#4a4a4f" stroke-width="4"/>
+    <circle class="win" cx="60" cy="66" r="15" fill="#a9aab0" stroke="#4a4a4f" stroke-width="4"/>
+    <path d="M34 104 L12 148 L36 140 Z M86 104 L108 148 L84 140 Z" fill="#c8102e" stroke="#4a4a4f" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M44 140 L76 140 L72 152 L48 152 Z" fill="#5b5c62"/></svg>`;
 
   const done = () => store.get('mcStars', {});
   let M = null;
@@ -259,7 +259,7 @@
         <div style="font-size:60px">🌍🚀✨</div>
         <h2 style="font-size:30px;margin-top:6px">Mission ${M.i + 1} complete!</h2>
         <div class="stars-big">${'⭐'.repeat(stars)}${'<i>☆</i>'.repeat(3 - stars)}</div>
-        <p style="color:#d7e2ee;font-weight:700;max-width:52ch;margin:10px auto 0">Main idea: ${esc(M.m.main[0])}</p>
+        <p style="color:#d9d9dd;font-weight:700;max-width:52ch;margin:10px auto 0">Main idea: ${esc(M.m.main[0])}</p>
         <div class="row-btns" style="margin-top:20px"><button class="big-btn soft" id="all">🛰️ All missions</button>
           ${nextIdx >= 0 ? `<button class="big-btn go" id="nx">Next mission ▶</button>` : '<button class="big-btn go" id="redo">🔁 Play again</button>'}</div>
       </div>`;

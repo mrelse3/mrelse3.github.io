@@ -58,7 +58,7 @@
 
   function confetti(){
     const box = document.createElement('div'); box.className = 'confetti';
-    const cols = ['#f4b63f','#3d9a6c','#e2704f','#7b62b8','#2b5d8a'];
+    const cols = ['#c8102e','#1a1a1c','#ffffff','#8e8f96','#8f0d20'];
     for(let i = 0; i < 70; i++){
       const p = document.createElement('i');
       p.style.left = Math.random() * 100 + '%';

@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3efe6; --ink:#1e2733; --muted:#5d6774; --card:#ffffff; --line:#ddd5c6;
-  --accent:#2457c5; --accent-soft:#e3ebfb; --good:#1c8f4c; --good-soft:#dcf3e5;
-  --bad:#c93b3b; --bad-soft:#fbe1e1; --roof:#c4553b; --wall:#fbe6bf; --trim:#7a4a2a;
-  --gold:#f2c230;
+  --bg:#f4f4f5; --ink:#1a1a1c; --muted:#5b5c62; --card:#ffffff; --line:#dedfe2;
+  --accent:#1a1a1c; --accent-soft:#ececee; --good:#1c8f4c; --good-soft:#dcf3e5;
+  --bad:#c93b3b; --bad-soft:#fbe1e1; --roof:#c8102e; --wall:#ececee; --trim:#3a3a3e;
+  --gold:#c8102e;
   --red:#e5484d; --orange:#ef8a2b; --yellow:#e8b923; --green:#2e9f5d; --blue:#2f78dc;
 }
 *{box-sizing:border-box}
@@ -22,7 +22,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 
 /* ---------- Setup ---------- */
 #setup{max-width:900px;margin:0 auto;padding:24px 16px 48px}
-.title{text-align:center;margin:8px 0 4px;font-size:clamp(34px,6vw,60px);color:var(--accent);font-weight:400}
+.title{text-align:center;margin:8px 0 4px;font-size:clamp(34px,6vw,60px);color:#c8102e;font-weight:400}
 .subtitle{text-align:center;color:var(--muted);margin:0 0 24px;font-size:clamp(16px,2.2vw,22px)}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
 .panel h2{margin:0 0 12px;font-size:22px;font-weight:400}
@@ -41,9 +41,9 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .seg{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;font-size:18px}
 .seg.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;background:#fff;font-size:17px;cursor:pointer}
-.check input{width:20px;height:20px}
-.start{display:block;margin:20px auto 8px;background:var(--good);color:#fff;border:none;border-radius:18px;padding:16px 48px;font-size:28px;box-shadow:0 5px 0 #136b38}
-.start:active{transform:translateY(3px);box-shadow:0 2px 0 #136b38}
+.check input{width:20px;height:20px;accent-color:#c8102e}
+.start{display:block;margin:20px auto 8px;background:#c8102e;color:#fff;border:none;border-radius:18px;padding:16px 48px;font-size:28px;box-shadow:0 5px 0 #8f0d20}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #8f0d20}
 .tip{text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
 .error{color:var(--bad);text-align:center;min-height:22px;font-size:17px;margin:0}
 
@@ -58,7 +58,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .small-btn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:15px}
 .layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;padding:16px}
 .stage{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
-.banner{background:var(--gold);color:#3b2a00;border-radius:999px;padding:6px 22px;font-size:clamp(18px,2.2vw,28px)}
+.banner{background:var(--gold);color:#fff;border-radius:999px;padding:6px 22px;font-size:clamp(18px,2.2vw,28px)}
 .prompt{font-size:clamp(26px,3.6vw,54px);text-align:center;line-height:1.35}
 .prompt b{color:var(--accent);font-weight:400}
 .eq{white-space:nowrap}
@@ -84,8 +84,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .pick{border:4px solid transparent;border-radius:14px;padding:10px 18px;font-size:clamp(18px,2vw,26px);opacity:.4}
 .pick.on{opacity:1;border-color:var(--ink);transform:scale(1.05)}
 .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.big{background:var(--accent);color:#fff;border:none;border-radius:16px;padding:14px 32px;font-size:clamp(20px,2.4vw,30px);box-shadow:0 5px 0 #173a86}
-.big.go{background:var(--good);box-shadow:0 5px 0 #136b38}
+.big{background:var(--accent);color:#fff;border:none;border-radius:16px;padding:14px 32px;font-size:clamp(20px,2.4vw,30px);box-shadow:0 5px 0 #77787e}
+.big.go{background:#c8102e;box-shadow:0 5px 0 #8f0d20}
 .big:active{transform:translateY(3px)}
 
 /* House SVG */
@@ -116,7 +116,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 
 /* End */
 #end{max-width:800px;margin:0 auto;padding:32px 16px;text-align:center}
-.winner{font-size:clamp(34px,6vw,64px);margin:10px 0 20px;color:var(--accent)}
+.winner{font-size:clamp(34px,6vw,64px);margin:10px 0 20px;color:#c8102e}
 .rank{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;font-size:clamp(20px,2.6vw,30px)}
 .rank .place{width:2em;color:var(--muted);text-align:left}
 .rank .nm{flex:1;text-align:left}
@@ -130,7 +130,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </style>
 </head>
 <body>
-<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22496d;color:#fff;font:800 15px Nunito,Verdana,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}.site-bar a{color:#22496d;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#fdf2d8}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🏠 Fact Family Face-Off</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🏠 Fact Family Face-Off</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
 
 <!-- ================= SETUP ================= -->
 <div id="setup">
@@ -532,7 +532,7 @@ function endBtns(){
   return '<div class="endbtns"><button class="big go" id="againBtn">Play Again</button><button class="big" id="setupBtn">Change Settings</button></div>';
 }
 function confetti(){
-  const cols = ['#e5484d','#ef8a2b','#e8b923','#2e9f5d','#2f78dc'];
+  const cols = ['#c8102e','#1a1a1c','#ffffff','#8e8f96','#8f0d20'];
   for (let i = 0; i < 70; i++){
     const d = document.createElement('div');
     d.className = 'confetti';

@@ -6,12 +6,12 @@
 <title>Mr. Else's Class</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/theme.css?v=2">
 <style>
   /* ---------- App bar ---------- */
-  .bar{background:var(--blue);color:#fff;position:relative;z-index:5}
+  .bar{background:var(--ink);border-bottom:5px solid var(--blue);color:#fff;position:relative;z-index:5}
   .bar-inner{max-width:960px;margin:0 auto;padding:18px 20px 16px;display:flex;align-items:center;gap:14px}
-  .logo{width:52px;height:52px;border-radius:16px;background:var(--yellow);color:var(--blue-dk);display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:21px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+  .logo{width:52px;height:52px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:21px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
   .bar h1{font-size:25px;font-weight:700}
   .bar .sub{margin:2px 0 0;opacity:.85;font-size:14px;font-weight:700}
   .mail-btn{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:10px 14px;border-radius:999px;white-space:nowrap}
@@ -19,10 +19,10 @@
 
   /* ---------- Tabs ---------- */
   .tabs{display:flex;gap:2px;max-width:960px;margin:0 auto;padding:0 20px 14px;flex-wrap:wrap}
-  .tab{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:999px;color:#dbe7f2;font-weight:800;font-size:14.5px;white-space:nowrap}
+  .tab{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:999px;color:#d9d9dd;font-weight:800;font-size:14.5px;white-space:nowrap}
   .tab .ic{font-size:18px;line-height:1}
   .tab:hover{background:rgba(255,255,255,.1);color:#fff}
-  .tab.on{background:#fff;color:var(--blue-dk)}
+  .tab.on{background:var(--blue);color:#fff}
 
   main{flex:1;max-width:960px;width:100%;margin:0 auto;padding:22px 20px 40px}
   .view{display:none;animation:in .25s ease}
@@ -30,18 +30,18 @@
   @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   /* Home */
-  .hello{background:linear-gradient(135deg,var(--yellow-soft),#fff 70%);}
+  .hello{background:linear-gradient(135deg,var(--coral-soft),#fff 70%);}
   .hello h2{font-size:30px;font-weight:700}
   .today{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-top:16px}
   .stat{border-radius:var(--r);padding:18px;background:var(--card);box-shadow:var(--shadow)}
   .stat .big{font-family:Fredoka,Nunito,sans-serif;font-size:26px;font-weight:600;margin-top:6px;line-height:1.15}
   .stat .ic{font-size:26px}
-  .stat.spec{background:var(--green-soft)}
-  .stat.lunch{background:var(--coral-soft)}
-  .stat.recess{background:var(--purple-soft)}
+  .stat.spec{border-left:6px solid var(--blue)}
+  .stat.lunch{background:#e4e4e7}
+  .stat.recess{background:#e4e4e7}
   .goal{display:flex;gap:20px;align-items:center;background:var(--blue);color:#fff}
-  .goal .eyebrow{color:#cfe0ef}
-  .ring{flex:none;width:118px;height:118px;border-radius:50%;background:var(--yellow);color:var(--blue-dk);display:grid;place-items:center;text-align:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+  .goal .eyebrow{color:#fff}
+  .ring{flex:none;width:118px;height:118px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;text-align:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
   .ring b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:40px;line-height:1}
   .ring span{font-size:13px;font-weight:800}
   .goal h3{font-size:22px;margin:4px 0 6px}
@@ -58,17 +58,17 @@
   /* This week */
   .banner{border-radius:var(--r);padding:16px 18px;font-weight:800;display:flex;gap:12px;align-items:flex-start}
   .banner .ic{font-size:22px;line-height:1.2}
-  .banner.y{background:var(--yellow-soft);border:2px solid var(--yellow)}
+  .banner.y{background:#fff;border:2px solid var(--ink)}
   .banner.c{background:var(--coral-soft);border:2px solid var(--coral)}
   .subj{display:flex;gap:14px;align-items:flex-start}
   .subj .badge{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:24px}
   .subj h3{font-size:19px}
   .subj .focus{font-size:17px;font-weight:700;margin-top:2px}
-  .chip{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--coral-soft);color:#a8442a}
+  .chip{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--coral-soft);color:#8f0d20}
 
   /* ---------- Games hub ---------- */
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-  .filters button{background:#ebe5d8;border-radius:999px;padding:8px 16px;font-weight:800;color:var(--muted)}
+  .filters button{background:#e4e4e7;border-radius:999px;padding:8px 16px;font-weight:800;color:var(--muted)}
   .filters button.on{background:var(--blue);color:#fff}
   .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
   .game{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;border:3px solid transparent;transition:transform .12s,border-color .12s}
@@ -100,7 +100,7 @@
     .tab{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px;border-radius:12px;color:var(--muted);flex:1;min-width:0;text-align:center;line-height:1.15}
     .tab .ic{font-size:22px}
     .tab:hover{background:none;color:var(--muted)}
-    .tab.on{background:var(--blue-soft);color:var(--blue-dk)}
+    .tab.on{background:var(--coral-soft);color:var(--blue)}
     main{padding:16px 16px 110px}
     footer{padding-bottom:100px}
     .today{grid-template-columns:1fr 1fr;gap:12px}
@@ -140,7 +140,7 @@
 
 <script src="settings.js"></script>
 <script src="assets/data.js"></script>
-<script src="assets/kit.js"></script>
+<script src="assets/kit.js?v=2"></script>
 <script>
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const now = new Date();
@@ -161,11 +161,11 @@
     s = s.toLowerCase();
     if(/fact/.test(s))                 return ['⚡','var(--yellow-soft)'];
     if(/math|multi|divis|add|subtr/.test(s)) return ['➗','var(--blue-soft)'];
-    if(/read/.test(s))                 return ['📖','var(--green-soft)'];
+    if(/read/.test(s))                 return ['📖','var(--coral-soft)'];
     if(/gram/.test(s))                 return ['✏️','var(--purple-soft)'];
     if(/writ/.test(s))                 return ['📝','var(--coral-soft)'];
     if(/spell|phonic/.test(s))         return ['🔤','var(--yellow-soft)'];
-    if(/sci/.test(s))                  return ['🔬','var(--green-soft)'];
+    if(/sci/.test(s))                  return ['🔬','var(--coral-soft)'];
     if(/social|hist|geo/.test(s))      return ['🌎','var(--blue-soft)'];
     return ['⭐','var(--yellow-soft)'];
   }
@@ -325,12 +325,12 @@
 
   /* ---------- game colors (by subject) ---------- */
   const SUBJECT_COLORS = {
-    Math:     ['#3d9a6c', 'var(--green-soft)'],
-    Spelling: ['#7b62b8', 'var(--purple-soft)'],
-    Writing:  ['#e2704f', 'var(--coral-soft)'],
-    Reading:  ['#2b5d8a', 'var(--blue-soft)'],
-    History:  ['#b7791f', 'var(--yellow-soft)'],
-    Daily:    ['#c4502f', 'var(--coral-soft)']
+    Math:     ['#c8102e', 'var(--coral-soft)'],
+    Spelling: ['#1a1a1c', 'var(--purple-soft)'],
+    Writing:  ['#8f0d20', 'var(--coral-soft)'],
+    Reading:  ['#5b5c62', 'var(--blue-soft)'],
+    History:  ['#1a1a1c', 'var(--purple-soft)'],
+    Daily:    ['#c8102e', 'var(--coral-soft)']
   };
   const gameColors = g => SUBJECT_COLORS[g.subject] || SUBJECT_COLORS.Reading;
 
