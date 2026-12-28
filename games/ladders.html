@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Ladders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css?v=2">
+<link rel="stylesheet" href="../assets/spell.css?v=1">
+<style>
+  .sp .play-card{max-width:900px}
+  .play{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px}
+  .ladder{display:flex;flex-direction:column;justify-content:flex-end;gap:0;position:relative;padding:0 14px}
+  .ladder::before,.ladder::after{content:'';position:absolute;top:0;bottom:0;width:10px;border-radius:6px;background:var(--ink)}
+  .ladder::before{left:8px}.ladder::after{right:8px}
+  .rung{height:50px;margin:4px 0;border-radius:8px;background:#e4e4e7;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;position:relative;z-index:1;color:var(--muted)}
+  .rung.done{background:var(--coral-soft);color:var(--ink)}
+  .rung.now{background:var(--blue);color:#fff}
+  .rung i{position:absolute;right:-6px;font-style:normal;font-size:30px}
+  .prize{text-align:center;font-size:40px;line-height:1.2;margin-bottom:4px}
+  .step-card{text-align:center}
+  .from{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+  .from span{width:54px;height:62px;border-radius:13px;background:#efeff1;display:grid;place-items:center;font-size:36px;font-weight:400}
+  .from.hint span.go{background:var(--coral-soft);color:#8f0d20;outline:3px dashed var(--blue);outline-offset:-3px}
+  .move{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:7px 18px;font-weight:800;font-size:17px}
+  .clue{font-size:23px;font-weight:700;line-height:1.35;margin:16px auto;max-width:520px}
+  .next-len{font-weight:700;color:var(--muted);margin:8px 0 0}
+  @media (max-width:760px){
+    .play{grid-template-columns:minmax(0,1fr);gap:14px}
+    .ladder{flex-direction:row-reverse;justify-content:center;flex-wrap:nowrap;padding:8px 0;gap:5px}
+    .ladder::before,.ladder::after{left:0;right:0;width:auto;height:6px;bottom:auto;top:4px}.ladder::after{top:auto;bottom:4px}
+    .rung{flex:1;min-width:0;height:40px;margin:6px 0;font-size:0}.rung i{right:auto;top:-2px;font-size:26px}.rung.done::after{content:'✓';font-size:18px}
+    .prize{font-size:28px;margin:0;align-self:center}
+    .from span{width:44px;height:52px;font-size:30px}.clue{font-size:20px}
+  }
+</style>
+</head>
+<body class="sp">
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🪜 Word Ladders</span><a class="all" href="../index.html#spellgames">🐝 Spelling Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js?v=3"></script>
+<script src="../assets/data.js?v=3"></script>
+<script src="../assets/kit.js?v=2"></script>
+<script src="../assets/words.js?v=1"></script>
+<script src="../assets/ladderwords.js?v=1"></script>
+<script src="../assets/spell.js?v=1"></script>
+<script>
+  /* WORD LADDERS: each new word changes only one or two letters. Clues are in assets/ladderwords.js. */
+  const app = $('#app');
+  const SIZES = {short:['Short ladder', '5 words to climb', 5], tall:['Tall ladder', '8 words to climb', 8]};
+  const CLIMBERS = [
+    {e:'🐶', p:'🦴', who:'Landee', goal:'her treat'}, {e:'👩', p:'🥤', who:'Sandy', goal:'her Diet Coke'},
+    {e:'👨', p:'🎉', who:'Mr. Horst', goal:'his party surprise'}, {e:'👨', p:'🏀', who:'Mr. D', goal:'the stuck basketball'},
+    {e:'👩', p:'🎨', who:'Mrs. Bommersbach', goal:'the paint shelf'}, {e:'👨', p:'💻', who:'Chuck', goal:'the computer that needs fixing'},
+    {e:'👨', p:'📚', who:'Mr. Giles', goal:'the top bookshelf'}, {e:'👩', p:'🪁', who:'Mrs. Lane', goal:'the kite on the roof'}
+  ];
+  let size = store.get('ladderSize', 'short'), LIST = [], PATS = [], CLUES = {}, NEXT = {}, G = null, used = new Set();
+  if(!SIZES[size]) size = 'short';
+
+  /** How a turns into b: {n: letters changed, sub, add, cut, keep: which letters of a stay} */
+  function diff(a, b){
+    const m = a.length, n = b.length, d = Array.from({length: m + 1}, (_, i) => Array.from({length: n + 1}, (_, j) => i ? (j ? 0 : i) : j));
+    for(let i = 1; i <= m; i++) for(let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1), d[i-1][j] + 1, d[i][j-1] + 1);
+    const out = {n: d[m][n], sub:0, add:0, cut:0, keep: Array(m).fill(false)};
+    let i = m, j = n;
+    while(i || j){
+      if(i && j && d[i][j] === d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)){ if(a[i-1] === b[j-1]) out.keep[i-1] = true; else out.sub++; i--; j--; }
+      else if(i && d[i][j] === d[i-1][j] + 1){ out.cut++; i--; }
+      else { out.add++; j--; }
+    }
+    return out;
+  }
+  const letters = n => n + (n === 1 ? ' letter' : ' letters');
+  function moveText(d){
+    const t = [];
+    if(d.sub) t.push(`change ${letters(d.sub)}`);
+    if(d.add) t.push(`add ${letters(d.add)}`);
+    if(d.cut) t.push(`take away ${letters(d.cut)}`);
+    const s = t.join(' and ');
+    return s[0].toUpperCase() + s.slice(1);
+  }
+  function near(w){
+    if(NEXT[w]) return NEXT[w];
+    return NEXT[w] = Object.keys(CLUES).filter(x => {
+      if(x === w || Math.abs(x.length - w.length) > 2) return false;
+      const d = diff(w, x);
+      return d.n === 1 || (d.n === 2 && Math.min(w.length, x.length) >= 4 && d.keep.filter(Boolean).length >= 3) || (d.n === 2 && w.length + x.length >= 8 && !d.sub && (d.add === 2 || d.cut === 2));
+    }).map(x => ({x, n: diff(w, x).n}));
+  }
+  function climb(start, len){
+    let best = null;
+    for(let t = 0; t < 80; t++){
+      const path = [start]; let score = 0;
+      while(path.length <= len){
+        const now = path[path.length - 1];
+        const opts = near(now).filter(o => !path.includes(o.x));
+        if(!opts.length) break;
+        const wt = o => (LIST.includes(o.x) ? 9 : 1) * (SP.inPattern(o.x, PATS) ? 5 : 1) * (o.n === 1 ? 4 : 1) * (used.has(o.x) ? .3 : 1);
+        let r = Math.random() * opts.reduce((s, o) => s + wt(o), 0), o = opts[0];
+        for(o of opts){ r -= wt(o); if(r <= 0) break; }
+        path.push(o.x);
+        score += (LIST.includes(o.x) ? 5 : 0) + (SP.inPattern(o.x, PATS) ? 3 : 0) + (o.n === 1 ? 1 : 0) - (used.has(o.x) ? 3 : 0);
+      }
+      if(path.length > len && (!best || score > best.score)) best = {path, score};
+    }
+    return best && best.path;
+  }
+  function makeLadder(){
+    const len = SIZES[size][2];
+    const base = LIST.map(w => SP.split(w).base).filter(b => !LIST.includes(b) && CLUES[b]);
+    const pat = Object.keys(CLUES).filter(w => SP.inPattern(w, PATS));
+    for(const pool of [LIST.concat(base), pat, Object.keys(CLUES)])
+      for(const w of shuffle(pool).sort((a, b) => used.has(a) - used.has(b)).slice(0, 25)){ const p = climb(w, len); if(p) return p; }
+    return null;
+  }
+
+  function menu(){
+    G = null;
+    if(!LIST.length){ app.innerHTML = SP.noWords; return; }
+    app.innerHTML = `<div class="card">
+      ${SP.head('🪜', 'Word Ladders', SP.listFor())}
+      ${SP.modeBar()}
+      <p class="sp-lbl">Read the clue for the next word. Only one or two letters are different!</p>
+      <div class="chips">${Object.keys(SIZES).map(k => `<button data-s="${k}" class="${k === size ? 'on' : ''}">${SIZES[k][0]}<small>${SIZES[k][1]}</small></button>`).join('')}</div>
+      <div class="start-row"><button class="big-btn go" id="go">Start climbing ▶</button></div>
+    </div>`;
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { size = b.dataset.s; store.set('ladderSize', size); menu(); });
+    $('#go').onclick = start;
+  }
+  function start(){
+    const path = makeLadder(); if(!path) return;
+    path.forEach(w => used.add(w));
+    G = {path, i: 1, tries: 0, first: 0, help: false, wait: false, c: SP.pick(CLIMBERS), missed: []};
+    draw();
+  }
+  function draw(){
+    const g = G, from = g.path[g.i - 1], to = g.path[g.i], d = diff(from, to);
+    g.tries = 0; g.help = false; g.wait = false;
+    const rungs = g.path.map((w, i) => i < g.i ? `<div class="rung done">${esc(w)}${i === g.i - 1 ? `<i>${g.c.e}</i>` : ''}</div>` : `<div class="rung ${i === g.i ? 'now' : ''}">${i === g.i ? '?' : ''}</div>`).reverse().join('');
+    app.innerHTML = `<div class="card play-card">
+      <div class="hud"><button class="icon-btn" id="menu">← Menu</button><span class="sp-gap"></span><b>Word ${g.i} of ${g.path.length - 1}</b></div>
+      <p class="sp-lbl" style="text-align:center">Help ${esc(g.c.who)} climb to ${esc(g.c.goal)}!</p>
+      <div class="play">
+        <div class="ladder"><div class="prize">${g.c.p}</div>${rungs}</div>
+        <div class="step-card">
+          <div class="from" id="from" aria-label="${esc(from)}">${[...from].map((c, i) => `<span class="${d.keep[i] ? '' : 'go'}">${c}</span>`).join('')}</div>
+          <span class="move">${moveText(d)}</span>
+          <p class="clue">${esc(CLUES[to])}</p>
+          <input class="sp-in" id="in" maxlength="14" aria-label="Type the next word" placeholder="${to.length} letters" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <div class="sp-msg" id="msg"></div>
+          <div class="row-btns" id="btns" style="margin-top:0">${canSpeak ? '<button class="big-btn soft" id="hear">🔊 Hear the clue</button>' : ''}<button class="big-btn soft" id="hint">💡 Hint</button><button class="big-btn go" id="check">Check ✓</button></div>
+        </div>
+      </div></div>`;
+    $('#menu').onclick = menu; $('#check').onclick = check;
+    if($('#hear')) $('#hear').onclick = () => say(CLUES[to].replace(/_+/g, 'blank'), .85);
+    $('#hint').onclick = hint;
+    const inp = $('#in'); inp.focus({preventScroll: true});
+    inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); g.wait ? next() : check(); } };
+  }
+  function hint(){
+    const g = G, from = g.path[g.i - 1], to = g.path[g.i], d = diff(from, to), m = $('#msg');
+    if(!g.help && d.keep.some(k => !k)){ $('#from').classList.add('hint'); m.className = 'sp-msg'; m.textContent = d.sub ? 'The red letters are the ones that change.' : 'Take away the red letters.'; }
+    else { m.className = 'sp-msg'; m.textContent = `It starts with "${to.slice(0, Math.max(1, Math.floor(to.length / 2)))}".`; }
+    g.help = true; $('#in').focus();
+  }
+  function check(){
+    const g = G, to = g.path[g.i], inp = $('#in'), m = $('#msg'), w = SP.clean(inp.value);
+    if(g.wait) return;
+    if(!w){ m.className = 'sp-msg no'; m.textContent = 'Type the next word first.'; inp.focus(); return; }
+    inp.classList.remove('no'); void inp.offsetWidth;
+    if(w === to){
+      if(!g.tries && !g.help) g.first++;
+      g.wait = true; inp.readOnly = true; inp.classList.add('ok');
+      m.className = 'sp-msg ok'; m.textContent = SP.pick(['Up you go!', 'Yes!', 'Great climbing!', 'You got it!']);
+      sndRight(); say(to, .85);
+      setTimeout(() => { if(G === g && g.wait && g.path[g.i] === to) next(); }, 1000);
+      return;
+    }
+    g.tries++; inp.classList.add('no'); sndWrong();
+    if(g.tries < 3){
+      m.className = 'sp-msg no';
+      m.textContent = w === g.path[g.i - 1] ? 'That is the word you are on. Change it!' : w.length !== to.length ? `Close! The next word has ${to.length} letters.` : 'Not quite. Read the clue again.';
+      inp.select();
+    } else {
+      g.wait = true; g.missed.push(to); inp.readOnly = true; inp.value = to;
+      m.className = 'sp-msg no'; m.textContent = `The word is ${to}.`;
+      say(to, .8);
+      $('#btns').innerHTML = '<button class="big-btn go" id="nx">Keep climbing ▶</button>'; $('#nx').onclick = next; inp.focus();
+    }
+  }
+  function next(){
+    const g = G; if(!g) return;
+    g.wait = false; g.i++;
+    if(g.i < g.path.length){ draw(); return; }
+    const n = g.path.length - 1;
+    app.innerHTML = `<div class="card endcard"><div style="font-size:64px;line-height:1.2">${g.c.e}${g.c.p}</div>
+      <h3>${esc(g.c.who)} made it to ${esc(g.c.goal)}!</h3>
+      <p class="muted" style="font-weight:700;margin:6px 0 0">${g.first} of ${n} words on the first try with no hints</p>
+      <p class="sp-lbl">Your ladder</p><div class="found">${g.path.map(w => `<span class="${LIST.includes(w) ? 'list' : ''}">${esc(w)}</span>`).join('')}</div>
+      ${g.missed.length ? `<p class="sp-lbl">Write these on your whiteboard</p><div class="found">${g.missed.map(w => `<span class="star">${esc(w)}</span>`).join('')}</div>` : ''}
+      <div class="row-btns"><button class="big-btn soft" id="menu">Menu</button><button class="big-btn go" id="again">New ladder ▶</button></div></div>`;
+    sndWin(); if(!g.missed.length) confetti();
+    $('#menu').onclick = menu; $('#again').onclick = start; window.scrollTo(0, 0);
+  }
+  DATA.ready.then(() => {
+    LIST = [...new Set(DATA.spelling.map(x => SP.clean(x.word)).filter(w => w.length >= 3))];
+    PATS = SP.patterns(LIST, 4);
+    CLUES = Object.assign({}, LADDER_CLUES);
+    // A spelling word with no clue yet can use its sentence as the clue.
+    DATA.spelling.forEach(x => { const k = SP.clean(x.word), s = SP.blank(x.sentence, x.word); if(!CLUES[k] && s) CLUES[k] = s; });
+    menu();
+  });
+</script>
+</body>
+</html>

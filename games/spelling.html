@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/theme.css?v=2">
+<link rel="stylesheet" href="../assets/spell.css?v=1">
 <style>
   /* ---------- Spelling Showdown ---------- */
   .sd-card{max-width:680px;margin:0 auto}
@@ -100,18 +101,19 @@
 </style>
 </head>
 <body>
-<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🔤 Spelling Showdown</span><a class="all" href="../index.html#games">🎮 All Games</a></nav>
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🔤 Spelling Showdown</span><a class="all" href="../index.html#spellgames">🐝 Spelling Games</a></nav>
 <main class="wrap" id="soloWrap">
   <div id="sdBody"></div>
 </main>
 <div id="sdBoard" style="display:none"></div>
-<script src="../settings.js"></script>
-<script src="../assets/data.js"></script>
+<script src="../settings.js?v=3"></script>
+<script src="../assets/data.js?v=3"></script>
 <script src="../assets/kit.js?v=2"></script>
+<script src="../assets/spell.js?v=1"></script>
 <script>
   /* ---------- SPELLING SHOWDOWN ----------
-     Words come from the Spelling tab of your Sheet (column C = optional sentence).
-     Students play solo on the Games tab. Pod projector view: website link + ?showdown=1 */
+     Words come from the live spelling list (see assets/data.js).
+     Students play solo from the Spelling Games tab. Pod projector view: this page + ?pods=1 */
   const PODS = [
     {name:'Red',    c:'#d9443a', k:'#a52b22'},
     {name:'Orange', c:'#ee8424', k:'#a8550e'},
@@ -240,6 +242,7 @@
     sdSet(`<div class="card sd-card">
         <div class="rar-head"><div class="rar-ic sd-ic">🔤</div><div><h3>Spelling Showdown</h3>
           <div class="muted" style="font-weight:700">${DATA.spellingDate ? 'Spelling list for ' + esc(DATA.spellingDate) : 'This week’s spelling words'}</div></div></div>
+        ${SP.modeBar()}
         <div class="rar-how">Crack each puzzle and type the word. Get it on the <b>first try</b> for 10 points, or the second try for 5!</div>
         <h3 class="step" style="margin-top:4px">Pick your rounds</h3>
         ${sdTypeCards(SD.types)}
@@ -561,7 +564,7 @@
   }
 
 
-  if(DATA.pods) sdbInit(); else sdSetup();
+  DATA.ready.then(() => { DATA.pods ? sdbInit() : sdSetup(); });
 </script>
 </body>
 </html>

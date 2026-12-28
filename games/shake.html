@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Shake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css?v=2">
+<link rel="stylesheet" href="../assets/spell.css?v=1">
+<style>
+  .pats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .pats span{background:var(--coral-soft);color:#8f0d20;border-radius:12px;padding:6px 16px;font-size:24px;font-weight:400}
+  .play{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;align-items:start}
+  .sp .play-card{max-width:900px}
+  .board{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--ink);border-radius:22px;padding:14px;touch-action:none;user-select:none;-webkit-user-select:none;max-width:420px;width:100%;margin:0 auto}
+  .die{aspect-ratio:1;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:clamp(30px,8vw,46px);font-weight:400;line-height:1;box-shadow:inset 0 -5px 0 rgba(0,0,0,.14);cursor:pointer;color:var(--ink)}
+  .die.pat{color:var(--blue)}
+  .die.on{background:var(--blue);color:#fff}
+  .die.last{outline:4px solid #fff;outline-offset:-8px}
+  .board.shaking .die{animation:rattle .5s}
+  @keyframes rattle{0%{transform:none}20%{transform:translate(-7px,5px) rotate(-14deg)}45%{transform:translate(6px,-6px) rotate(12deg)}70%{transform:translate(-4px,-3px) rotate(-8deg)}100%{transform:none}}
+  .cur{min-height:54px;text-align:center;font-size:38px;font-weight:400;letter-spacing:.05em;line-height:54px}
+  .cur.empty{font-size:17px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .side .found{max-height:290px;overflow:auto;align-content:flex-start}
+  .side .row-btns{justify-content:flex-start;margin:0 0 6px}
+  @media (max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.side .row-btns{justify-content:center}.board{gap:7px;padding:10px}}
+</style>
+</head>
+<body class="sp">
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🎲 Spelling Shake</span><a class="all" href="../index.html#spellgames">🐝 Spelling Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js?v=3"></script>
+<script src="../assets/data.js?v=3"></script>
+<script src="../assets/kit.js?v=2"></script>
+<script src="../assets/words.js?v=1"></script>
+<script src="../assets/spell.js?v=1"></script>
+<script>
+  /* SPELLING SHAKE: connect touching tiles to make words. Tiles come from this week's spelling patterns. */
+  const app = $('#app');
+  const MINS = [3, 5, 0];
+  let mins = store.get('shakeMins', 3), LIST = [], PATS = [], TRIE = null, G = null, timer = null;
+
+  function addWord(t, w){ let n = t; for(const c of w) n = n[c] || (n[c] = {}); n.$ = w; }
+  function makeTrie(){
+    TRIE = {};
+    WORDS.all.forEach(w => { if(w.length <= 8) addWord(TRIE, w); });
+    LIST.forEach(w => addWord(TRIE, w));
+  }
+  const NEAR = Array.from({length: 16}, (_, i) => {
+    const r = i >> 2, c = i % 4, out = [];
+    for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++)
+      if((a || b) && r + a >= 0 && r + a < 4 && c + b >= 0 && c + b < 4) out.push((r + a) * 4 + c + b);
+    return out;
+  });
+  /** Every word on a board, with the tiles that spell it. */
+  function solve(b){
+    const out = new Map();
+    const go = (i, node, path) => {
+      for(const ch of b[i]){ node = node[ch]; if(!node) return; }
+      const p = path.concat(i);
+      if(node.$ && node.$.length >= 3 && !out.has(node.$)) out.set(node.$, p);
+      NEAR[i].forEach(j => { if(!p.includes(j)) go(j, node, p); });
+    };
+    for(let i = 0; i < 16; i++) go(i, TRIE, []);
+    return out;
+  }
+  /** Splits a word into tiles, keeping the week's patterns together: storm -> s t or m */
+  function tiles(w){
+    const out = [];
+    for(let i = 0; i < w.length;){
+      const p = PATS.concat('qu').find(x => w.startsWith(x, i));
+      out.push(p || w[i]); i += (p || ' ').length;
+    }
+    return out;
+  }
+  function lay(board, parts){
+    const spots = shuffle([...Array(16).keys()]);
+    const go = (k, at) => {
+      if(k === parts.length) return true;
+      for(const j of shuffle(k ? NEAR[at] : spots)){
+        if(used.has(j) || (board[j] && board[j] !== parts[k])) continue;
+        const was = board[j]; board[j] = parts[k]; used.add(j);
+        if(go(k + 1, j)) return true;
+        board[j] = was; used.delete(j);
+      }
+      return false;
+    };
+    const used = new Set();
+    return go(0, 0);
+  }
+  function makeBoard(){
+    const fits = LIST.filter(w => tiles(w).length <= 8);
+    const letters = LIST.join('').split('').concat('aaeeeeiioosstttrrnnlldcmpbghkw'.split('')).filter(c => c !== 'q');
+    let best = null;
+    const t0 = Date.now();
+    for(let n = 0; n < 120 && Date.now() - t0 < 900; n++){
+      const b = Array(16).fill('');
+      shuffle(fits).slice(0, 3).forEach(w => lay(b, tiles(w)));
+      PATS.slice(0, 3).forEach(p => {
+        const free = [...b.keys()].filter(i => !b[i]);
+        if(!b.includes(p) && free.length) b[SP.pick(free)] = p;
+      });
+      for(let i = 0; i < 16; i++) if(!b[i]) b[i] = SP.pick(letters);
+      const words = solve(b), all = [...words.keys()];
+      const easy = all.filter(w => WORDS.common.has(w)), pat = easy.filter(w => usesPattern(w, words.get(w), b)), own = all.filter(w => LIST.includes(w));
+      const score = easy.length + pat.length * 3 + own.length * 8;
+      if(!best || score > best.score) best = {b, words, score};
+      if(own.length >= 3 && easy.length >= 35 && pat.length >= 10) break;
+    }
+    return best;
+  }
+  const usesPattern = (w, path, b) => SP.inPattern(w, PATS) || path.some(i => PATS.includes(b[i]));
+
+  function menu(){
+    stop();
+    if(!LIST.length){ app.innerHTML = SP.noWords; return; }
+    const best = store.get('shakeBest', 0);
+    app.innerHTML = `<div class="card">
+      ${SP.head('🎲', 'Spelling Shake', SP.listFor())}
+      ${SP.modeBar()}
+      <p class="sp-lbl">Connect letters that touch to spell words. This week's patterns share one tile and are worth double:</p>
+      <div class="pats">${PATS.map(p => `<span>${esc(p)}</span>`).join('')}</div>
+      <p class="sp-lbl">How long?</p>
+      <div class="chips">${MINS.map(m => `<button data-m="${m}" class="${m === mins ? 'on' : ''}">${m ? m + ' minutes' : 'No timer'}</button>`).join('')}</div>
+      <div class="start-row"><button class="big-btn go" id="go">Shake! ▶</button></div>
+      ${best ? `<p class="muted" style="text-align:center;font-weight:700;margin:12px 0 0">Your best score: ${best}</p>` : ''}
+    </div>`;
+    document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mins = +b.dataset.m; store.set('shakeMins', mins); menu(); });
+    $('#go').onclick = start;
+  }
+
+  function start(){
+    stop();
+    const m = makeBoard();
+    G = {b: m.b, words: m.words, path: [], typed: '', found: [], score: 0, left: mins * 60, over: false};
+    app.innerHTML = `<div class="card play-card">
+      <div class="hud"><button class="icon-btn" id="menu">← Menu</button><b id="score">⭐ 0</b><span class="sp-gap"></span>${mins ? '<b class="time" id="time"></b>' : ''}<button class="icon-btn" id="done">Finish</button></div>
+      <div class="play">
+        <div>
+          <div class="cur empty" id="cur" aria-live="polite"></div>
+          <div class="board shaking" id="board">${G.b.map((t, i) => `<div class="die ${PATS.includes(t) ? 'pat' : ''}" data-i="${i}">${esc(t)}</div>`).join('')}</div>
+          <div class="sp-msg" id="msg"></div>
+        </div>
+        <div class="side">
+          <div class="row-btns"><button class="big-btn soft" id="clear">Clear</button><button class="big-btn go" id="enter">Enter word ✓</button></div>
+          <p class="muted" style="margin:0 0 14px;font-weight:700">Drag across the tiles, tap them one by one, or type the word.</p>
+          <p class="sp-lbl" id="count">My words</p>
+          <div class="found" id="found"></div>
+        </div>
+      </div></div>`;
+    beep([220, 180, 240, 200], .07, 'triangle');
+    $('#menu').onclick = menu; $('#done').onclick = finish; $('#clear').onclick = () => { reset(); say_(''); }; $('#enter').onclick = submit;
+    wire(); draw(); clock();
+    if(mins) timer = setInterval(() => { G.left--; clock(); if(G.left <= 0) finish(); }, 1000);
+  }
+  function stop(){ clearInterval(timer); timer = null; }
+  function clock(){
+    const t = $('#time'); if(!t) return;
+    t.textContent = `⏱ ${Math.floor(Math.max(0, G.left) / 60)}:${String(Math.max(0, G.left) % 60).padStart(2, '0')}`;
+    t.classList.toggle('low', G.left <= 20);
+  }
+  const word = () => G.typed || G.path.map(i => G.b[i]).join('');
+  const say_ = (m, c) => { const e = $('#msg'); e.className = 'sp-msg ' + (c || ''); e.textContent = m; };
+  function reset(){ G.path = []; G.typed = ''; draw(); }
+  function draw(){
+    document.querySelectorAll('.die').forEach((d, i) => { d.classList.toggle('on', G.path.includes(i)); d.classList.toggle('last', G.path[G.path.length - 1] === i); });
+    const c = $('#cur'), w = word();
+    c.textContent = w || 'Find a word!'; c.classList.toggle('empty', !w);
+  }
+
+  function wire(){
+    const bd = $('#board');
+    let drag = false, moved = false, x0 = 0, y0 = 0;
+    // The middle of a tile counts while dragging, so diagonals are easy to hit.
+    const at = (x, y, part) => [...bd.children].findIndex(d => { const r = d.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) < r.width * part; });
+    bd.onpointerdown = e => {
+      const i = at(e.clientX, e.clientY, .62); if(i < 0) return;
+      e.preventDefault(); G.typed = ''; drag = true; moved = false; x0 = e.clientX; y0 = e.clientY;
+      try{ bd.setPointerCapture(e.pointerId); }catch(err){}
+      bd.dataset.from = i;
+    };
+    bd.onpointermove = e => {
+      if(!drag) return;
+      const from = +bd.dataset.from;
+      if(!moved){
+        const j = at(e.clientX, e.clientY, .42);
+        if(j < 0 || j === from) return;
+        moved = true; G.path = [from];
+      }
+      const i = at(e.clientX, e.clientY, .42), p = G.path;
+      if(i < 0) return;
+      if(p.length > 1 && p[p.length - 2] === i){ p.pop(); draw(); }
+      else if(!p.includes(i) && NEAR[p[p.length - 1]].includes(i)){ p.push(i); draw(); }
+    };
+    bd.onpointerup = () => {
+      if(!drag) return; drag = false;
+      if(moved){ submit(); return; }
+      const i = +bd.dataset.from, p = G.path;
+      if(p[p.length - 1] === i) p.pop();
+      else if(p.includes(i)) G.path = p.slice(0, p.indexOf(i) + 1);
+      else if(!p.length || NEAR[p[p.length - 1]].includes(i)) p.push(i);
+      else { say_('Tiles have to touch.', 'no'); return; }
+      draw();
+    };
+    bd.onpointercancel = () => { drag = false; reset(); };
+  }
+  /** Tiles that spell what was typed, if the board has them. */
+  function trace(w){
+    const go = (i, left, path) => {
+      if(!left.startsWith(G.b[i])) return null;
+      const p = path.concat(i), rest = left.slice(G.b[i].length);
+      if(!rest) return p;
+      for(const j of NEAR[i]) if(!p.includes(j)){ const r = go(j, rest, p); if(r) return r; }
+      return null;
+    };
+    for(let i = 0; i < 16; i++){ const r = go(i, w, []); if(r) return r; }
+    return null;
+  }
+  document.addEventListener('keydown', e => {
+    if(!G || G.over || !$('#board') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key === 'Enter'){ if(e.target.tagName === 'BUTTON' && !word()) return; e.preventDefault(); submit(); return; }
+    let w = word();
+    if(e.key === 'Backspace') w = w.slice(0, -1);
+    else if(/^[a-z]$/i.test(e.key) && w.length < 14) w += e.key.toLowerCase();
+    else return;
+    e.preventDefault(); G.typed = w; G.path = w ? trace(w) || [] : []; draw();
+  });
+
+  function points(w){
+    const n = w.length <= 4 ? 1 : w.length === 5 ? 2 : w.length === 6 ? 3 : 5;
+    return (usesPattern(w, G.words.get(w), G.b) ? n * 2 : n) + (LIST.includes(w) ? 5 : 0);
+  }
+  function submit(){
+    const w = word();
+    if(!w){ say_('Pick some letters first.', 'no'); return; }
+    let m = '';
+    if(w.length < 3) m = 'Words need 3 or more letters.';
+    else if(G.found.includes(w)) m = `You already found ${w}!`;
+    else if(!G.words.has(w)) m = trace(w) ? `${w} is not in our word list.` : `Those tiles don't connect to spell ${w}.`;
+    if(m){ say_(m, 'no'); sndWrong(); reset(); return; }
+    const p = points(w), own = LIST.includes(w);
+    G.found.unshift(w); G.score += p;
+    say_(own ? `+${p}  ${w} is a spelling word!` : `+${p}  ${w}`, 'ok');
+    own ? sndWin() : sndRight();
+    if(own) say(w, .85);
+    $('#score').textContent = '⭐ ' + G.score;
+    $('#count').textContent = `My words (${G.found.length})`;
+    $('#found').innerHTML = G.found.map(chip).join('');
+    reset();
+  }
+  const chip = w => `<span class="${LIST.includes(w) ? 'list' : usesPattern(w, G.words.get(w), G.b) ? 'star' : ''}">${esc(w)}</span>`;
+
+  function finish(){
+    if(!G || G.over) return;
+    stop(); G.over = true;
+    const best = store.get('shakeBest', 0), top = G.score > best;
+    if(top) store.set('shakeBest', G.score);
+    const all = [...G.words.keys()].filter(w => !G.found.includes(w));
+    const own = all.filter(w => LIST.includes(w));
+    const more = shuffle(all.filter(w => WORDS.common.has(w) && !LIST.includes(w))).sort((a, b) => usesPattern(b, G.words.get(b), G.b) - usesPattern(a, G.words.get(a), G.b) || b.length - a.length).slice(0, 10);
+    app.innerHTML = `<div class="card endcard">
+      <div class="score">${G.score}</div>
+      <h3>${G.found.length ? `You found ${G.found.length} ${G.found.length === 1 ? 'word' : 'words'}!` : 'Give it another shake!'}${top && best ? ' New best score!' : ''}</h3>
+      ${G.found.length ? `<div class="found" style="margin-top:12px">${G.found.map(chip).join('')}</div>` : ''}
+      ${own.length ? `<p class="sp-lbl">Spelling words that were hiding</p><div class="found">${own.map(chip).join('')}</div>` : ''}
+      ${more.length ? `<p class="sp-lbl">You could also make</p><div class="found">${more.map(chip).join('')}</div>` : ''}
+      <div class="row-btns"><button class="big-btn soft" id="menu">Menu</button><button class="big-btn go" id="again">Shake again ▶</button></div>
+    </div>`;
+    if(top && G.score){ sndWin(); confetti(); }
+    $('#menu').onclick = menu; $('#again').onclick = start;
+    window.scrollTo(0, 0);
+  }
+
+  DATA.ready.then(() => {
+    LIST = [...new Set(DATA.spelling.map(x => SP.clean(x.word)).filter(w => w.length >= 3))];
+    PATS = SP.patterns(LIST, 4);
+    makeTrie(); menu();
+  });
+</script>
+</body>
+</html>

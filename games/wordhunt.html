@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css?v=2">
+<link rel="stylesheet" href="../assets/spell.css?v=1">
+<style>
+  .sp .play-card{max-width:940px}
+  .play{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:24px;align-items:start}
+  .gridbox{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;border:4px solid var(--ink);border-radius:20px;padding:8px;background:#fff}
+  .ws{position:relative;display:grid;z-index:2}
+  .ws span{aspect-ratio:1;display:grid;place-items:center;font-size:min(calc(80vw / var(--n) * .66),calc(540px / var(--n) * .66));line-height:1;font-weight:400}
+  .gridbox svg{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);z-index:1;overflow:visible}
+  .gridbox line{stroke-linecap:round;stroke-width:.78}
+  .bank{display:flex;flex-direction:column;gap:7px}
+  .bank div,.bank button{display:flex;gap:8px;align-items:center;text-align:left;background:#efeff1;border-radius:12px;padding:7px 13px;font-size:19px;font-weight:700}
+  .bank .hit{background:var(--green-soft);color:#1f5a3f}
+  .bank small{font-size:15px;font-weight:700;line-height:1.3}
+  @media (max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.bank{flex-direction:row;flex-wrap:wrap}.bank .clue{width:100%}.sp .card{padding:14px}}
+</style>
+</head>
+<body class="sp">
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🔎 Word Hunt</span><a class="all" href="../index.html#spellgames">🐝 Spelling Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js?v=3"></script>
+<script src="../assets/data.js?v=3"></script>
+<script src="../assets/kit.js?v=2"></script>
+<script src="../assets/words.js?v=1"></script>
+<script src="../assets/spell.js?v=1"></script>
+<script>
+  /* WORD HUNT: a word search made from this week's spelling words. */
+  const app = $('#app');
+  const LEVELS = {
+    easy:   {name:'Easy',   desc:'Across and down',                 size:10, count:8,  dirs:[[0,1],[1,0]]},
+    medium: {name:'Medium', desc:'Adds slanted words',              size:11, count:10, dirs:[[0,1],[1,0],[1,1],[-1,1]]},
+    hard:   {name:'Hard',   desc:'Any direction, even backwards',   size:12, count:12, dirs:[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]]}
+  };
+  const BANKS = {show:['See the words', 'Look and find'], hear:['Hear the words', 'Listen or read a clue']};
+  let level = store.get('huntLevel', 'easy'), bank = store.get('huntBank', 'show'), LIST = [], left = [], G = null, timer = null;
+  if(!LEVELS[level]) level = 'easy';
+
+  // Letter runs that should never show up by accident (scrambled here on purpose).
+  const NO = 'nff frk shpx fuvg qvpx pbpx gvgf phz qnza uryy cbea avttn snt pencr ovgpu jgs phag encr xvyy'.split(' ').map(w => w.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)));
+  const ALL = LEVELS.hard.dirs;
+  function lines(g, n){
+    const out = [];
+    for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) ALL.forEach(([a, b]) => {
+      if(r - a >= 0 && r - a < n && c - b >= 0 && c - b < n) return;
+      let s = '', y = r, x = c;
+      while(y >= 0 && y < n && x >= 0 && x < n){ s += g[y][x]; y += a; x += b; }
+      out.push(s);
+    });
+    return out;
+  }
+  const times = (rows, w) => rows.reduce((k, s) => { let i = -1; while((i = s.indexOf(w, i + 1)) >= 0) k++; return k; }, 0);
+
+  function make(words){
+    const L = LEVELS[level], n = Math.max(L.size, ...words.map(w => w.k.length));
+    for(let t = 0; t < 300; t++){
+      const g = Array.from({length: n}, () => Array(n).fill('')), put = [];
+      const ok = words.slice().sort((a, b) => b.k.length - a.k.length).every(w => {
+        for(let k = 0; k < 200; k++){
+          const [a, b] = SP.pick(L.dirs), r = Math.floor(Math.random() * n), c = Math.floor(Math.random() * n), m = w.k.length - 1;
+          if(r + a * m < 0 || r + a * m >= n || c + b * m < 0 || c + b * m >= n) continue;
+          if(![...w.k].every((ch, i) => !g[r + a * i][c + b * i] || g[r + a * i][c + b * i] === ch)) continue;
+          [...w.k].forEach((ch, i) => { g[r + a * i][c + b * i] = ch; });
+          put.push({w, r, c, r2: r + a * m, c2: c + b * m}); return true;
+        }
+        return false;
+      });
+      if(!ok) continue;
+      // Fill with letters from the words themselves, so the pattern has to be spelled right to be found.
+      const mix = words.map(w => w.k).join('') + 'abcdefghiklmnoprstuwy';
+      const full = g.map(row => row.map(c => c || SP.pick(mix)));
+      const rows = lines(full, n);
+      // A word may show up again only inside another word (your / yours) or as its own mirror.
+      const extra = words.some(w => times(rows, w.k) > words.reduce((k, o) => k + times([o.k, [...o.k].reverse().join('')], w.k), 0));
+      const planted = words.map(w => w.k + ' ' + [...w.k].reverse().join('')).join(' ');
+      if(extra || NO.some(b => !planted.includes(b) && rows.some(s => s.includes(b)))) continue;
+      return {n, g: full, put};
+    }
+    return null;
+  }
+
+  function menu(){
+    clearInterval(timer);
+    if(!LIST.length){ app.innerHTML = SP.noWords; return; }
+    app.innerHTML = `<div class="card">
+      ${SP.head('🔎', 'Word Hunt', SP.listFor())}
+      ${SP.modeBar()}
+      <p class="sp-lbl">Pick a level</p>
+      <div class="chips">${Object.keys(LEVELS).map(k => `<button data-l="${k}" class="${k === level ? 'on' : ''}">${LEVELS[k].name}<small>${LEVELS[k].desc}</small></button>`).join('')}</div>
+      <p class="sp-lbl">Word bank</p>
+      <div class="chips">${Object.keys(BANKS).map(k => `<button data-b="${k}" class="${k === bank ? 'on' : ''}">${BANKS[k][0]}<small>${BANKS[k][1]}</small></button>`).join('')}</div>
+      <div class="start-row"><button class="big-btn go" id="go">Start the hunt ▶</button></div>
+    </div>`;
+    document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { level = b.dataset.l; store.set('huntLevel', level); menu(); });
+    document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { bank = b.dataset.b; store.set('huntBank', bank); menu(); });
+    $('#go').onclick = start;
+  }
+
+  function start(){
+    clearInterval(timer);
+    // Go through the whole list before repeating a word.
+    const want = Math.min(LEVELS[level].count, LIST.length);
+    let words = left.splice(0, want);
+    if(words.length < want){ left = shuffle(LIST.filter(w => !words.includes(w))); words = words.concat(left.splice(0, want - words.length)); }
+    let m = make(words);
+    while(!m && words.length > 1){ words = words.slice(0, -1); m = make(words); }
+    if(!m){ menu(); return; }
+    G = Object.assign(m, {words, hit: [], a: null, t0: Date.now()});
+    app.innerHTML = `<div class="card play-card">
+      <div class="hud"><button class="icon-btn" id="menu">← Menu</button><b id="n"></b><span class="sp-gap"></span><b id="time">⏱ 0:00</b></div>
+      <div class="play">
+        <div><div class="gridbox" id="box"><svg viewBox="0 0 ${m.n} ${m.n}" aria-hidden="true"><g id="hits"></g><line id="sel" stroke="#1a1a1c" stroke-opacity="0"/></svg>
+          <div class="ws" style="--n:${m.n};grid-template-columns:repeat(${m.n},1fr)">${m.g.flat().map(c => `<span>${c}</span>`).join('')}</div></div>
+          <div class="sp-msg" id="msg">Drag across a word, or tap its first and last letters.</div></div>
+        <div><p class="sp-lbl">${bank === 'show' ? 'Find these words' : 'Listen, then find the word'}</p><div class="bank" id="bank"></div>
+          <div class="row-btns" style="justify-content:flex-start"><button class="icon-btn" id="hint">💡 Hint</button></div></div>
+      </div></div>`;
+    $('#menu').onclick = menu; $('#hint').onclick = hint;
+    timer = setInterval(() => { $('#time').textContent = '⏱ ' + clock(); }, 1000);
+    drawBank(); wire();
+  }
+  const clock = () => { const s = Math.floor((Date.now() - G.t0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function drawBank(){
+    $('#n').textContent = `${G.hit.length} of ${G.put.length} found`;
+    const items = G.words.slice().sort((a, b) => a.k < b.k ? -1 : 1);
+    $('#bank').innerHTML = items.map((w, i) => {
+      if(G.hit.includes(w)) return `<div class="hit">✓ ${esc(w.word)}</div>`;
+      if(bank === 'show') return canSpeak ? `<button data-w="${i}" aria-label="Hear ${esc(w.word)}">${esc(w.word)} <small>🔊</small></button>` : `<div>${esc(w.word)}</div>`;
+      const s = SP.blank(w.sentence, w.word);
+      return `<button class="clue" data-w="${i}" aria-label="Hear word ${i + 1}">🔊<small>${s ? esc(s) : canSpeak ? `Word ${i + 1} (${w.k.length} letters)` : esc(w.word)}</small></button>`;
+    }).join('');
+    document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => say(items[+b.dataset.w].word, .8));
+  }
+  const mark = (p, color, op) => `x1="${p.c + .5}" y1="${p.r + .5}" x2="${p.c2 + .5}" y2="${p.r2 + .5}" stroke="${color}" stroke-opacity="${op}"`;
+  function setSel(p){
+    const s = $('#sel');
+    if(!p){ s.setAttribute('stroke-opacity', 0); return; }
+    [['x1', p.c], ['y1', p.r], ['x2', p.c2], ['y2', p.r2]].forEach(([k, v]) => s.setAttribute(k, v + .5));
+    s.setAttribute('stroke-opacity', .2);
+  }
+  function wire(){
+    const box = $('#box'), ws = box.querySelector('.ws');
+    let from = null, moved = false;
+    const cell = e => { const r = ws.getBoundingClientRect(), f = v => Math.max(0, Math.min(G.n - 1, Math.floor(v * G.n))); return {r: f((e.clientY - r.top) / r.height), c: f((e.clientX - r.left) / r.width)}; };
+    const snap = (a, b) => {      // straight or exactly slanted, whichever is closest
+      const dy = b.r - a.r, dx = b.c - a.c, ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+      const sx = Math.round(Math.cos(ang)), sy = Math.round(Math.sin(ang));
+      let n = Math.max(Math.abs(dx), Math.abs(dy));
+      while(n && (a.r + sy * n < 0 || a.r + sy * n >= G.n || a.c + sx * n < 0 || a.c + sx * n >= G.n)) n--;
+      return {r: a.r, c: a.c, r2: a.r + sy * n, c2: a.c + sx * n};
+    };
+    const one = a => ({r: a.r, c: a.c, r2: a.r, c2: a.c});
+    box.onpointerdown = e => { e.preventDefault(); from = cell(e); moved = false; try{ box.setPointerCapture(e.pointerId); }catch(err){} if(!G.a) setSel(one(from)); };
+    box.onpointermove = e => { if(!from) return; const b = cell(e); if(b.r !== from.r || b.c !== from.c) moved = true; if(moved){ G.a = null; setSel(snap(from, b)); } };
+    box.onpointerup = e => {
+      if(!from) return;
+      const b = cell(e), a = from; from = null;
+      if(moved){ check(snap(a, b)); return; }
+      if(G.a){ const s = G.a; G.a = null; s.r === b.r && s.c === b.c ? setSel(null) : check(snap(s, b)); }
+      else { G.a = b; setSel(one(b)); }
+    };
+    box.onpointercancel = () => { from = null; G.a = null; setSel(null); };
+  }
+  function check(p){
+    setSel(null);
+    const len = Math.max(Math.abs(p.r2 - p.r), Math.abs(p.c2 - p.c)) + 1, sy = Math.sign(p.r2 - p.r), sx = Math.sign(p.c2 - p.c);
+    let s = ''; for(let i = 0; i < len; i++) s += G.g[p.r + sy * i][p.c + sx * i];
+    const back = [...s].reverse().join('');
+    const w = G.words.find(x => (x.k === s || x.k === back) && !G.hit.includes(x));
+    const m = $('#msg');
+    if(!w){
+      const again = G.hit.some(x => x.k === s || x.k === back);
+      m.className = 'sp-msg no'; m.textContent = len < 2 ? '' : again ? 'You already found that one!' : `${s} is not on the list. Keep looking!`;
+      if(len > 1) sndWrong(); return;
+    }
+    G.hit.push(w);
+    $('#hits').insertAdjacentHTML('beforeend', `<line ${mark(p, G.hit.length % 2 ? '#c8102e' : '#5b5c62', .28)}/>`);
+    m.className = 'sp-msg ok'; m.textContent = `You found ${w.word}!`;
+    sndRight(); say(w.word, .85); drawBank();
+    if(G.hit.length === G.put.length) finish();
+  }
+  function hint(){
+    const p = SP.pick(G.put.filter(x => !G.hit.includes(x.w))); if(!p) return;
+    const m = $('#msg'); m.className = 'sp-msg'; m.textContent = bank === 'show' ? `Look for the first letter of ${p.w.word} here!` : 'A word starts here!';
+    G.a = null; setSel({r: p.r, c: p.c, r2: p.r, c2: p.c});
+  }
+  function finish(){
+    clearInterval(timer);
+    const t = clock(), g = G;
+    setTimeout(() => {
+      if(G !== g || !$('#box')) return;
+      sndWin(); confetti();
+      app.innerHTML = `<div class="card endcard"><div class="score">${t}</div><h3>You found all ${g.put.length} words!</h3>
+        <p class="sp-lbl">Now cover the screen and spell each one on your whiteboard.</p>
+        <div class="found">${g.words.map(w => `<span>${esc(w.word)}</span>`).join('')}</div>
+        <div class="row-btns"><button class="big-btn soft" id="menu">Menu</button><button class="big-btn go" id="again">New hunt ▶</button></div></div>`;
+      $('#menu').onclick = menu; $('#again').onclick = start; window.scrollTo(0, 0);
+    }, 1100);
+  }
+  DATA.ready.then(() => {
+    const seen = new Set();
+    LIST = DATA.spelling.map(x => ({word: x.word, sentence: x.sentence, k: SP.clean(x.word)})).filter(x => x.k.length >= 2 && x.k.length <= 14 && !seen.has(x.k) && seen.add(x.k));
+    left = shuffle(LIST); menu();
+  });
+</script>
+</body>
+</html>

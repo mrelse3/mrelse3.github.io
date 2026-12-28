@@ -31,7 +31,11 @@ const SETTINGS = {
   // Facts for Math Fact Battle (use × ÷ + −), for example: "÷9, ÷11, ÷12"
   mathFacts: "÷9, ÷11, ÷12",
 
-  // Spelling
+  // Live spelling list: paste the "Publish to web" link for the Spelling tab of your Google Sheet here (one time only).
+  // Once it is in, the Spelling page and every spelling game use the Sheet, and the words below are only the backup.
+  spellingSheet: "",
+
+  // Spelling (backup list)
   spellingFor:    "12/18",
   listWords:      "artist, sport, carve, yard, ears, storm, shore, pour, hoard, sore, chore, story, porch, sharp, your",
   reviewWords:    "learn, turns, word",

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morphology Masters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css?v=2">
+<link rel="stylesheet" href="../assets/spell.css?v=1">
+<style>
+  .sp .play-card{max-width:860px}
+  .bench{display:flex;justify-content:center;align-items:stretch;gap:6px;margin:4px 0 6px}
+  .bench>div{min-height:78px;display:grid;place-items:center;padding:6px 16px;font-size:36px;font-weight:400;line-height:1}
+  .sl{border:3px dashed #a9aab0;background:#fff;color:#a9aab0;min-width:96px;cursor:pointer}
+  .sl.p{border-radius:18px 6px 6px 18px}.sl.s{border-radius:6px 18px 18px 6px}
+  .sl small{font-size:14px;font-weight:700;color:var(--muted);line-height:1.2}
+  .sl.full{border:3px solid var(--blue);background:var(--coral-soft);color:#8f0d20}
+  .base{background:var(--ink);color:#fff;border-radius:6px}
+  .kits{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;margin:12px 0}
+  .kits.one{grid-template-columns:1fr}
+  .kit p{margin:0 0 6px;font-weight:800}
+  .kit div{display:flex;flex-wrap:wrap;gap:8px}
+  .kits.one .kit{text-align:center}.kits.one .kit div{justify-content:center}
+  .af{background:#efeff1;border-radius:13px;padding:8px 15px;font-size:24px;font-weight:400;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+  .af.on{border-color:var(--blue);background:var(--coral-soft);color:#8f0d20}
+  .mean{min-height:26px;text-align:center;font-weight:700;color:var(--muted)}
+  .sent{font-size:24px;font-weight:700;text-align:center;line-height:1.4;max-width:620px;margin:6px auto 16px}
+  .goal-dots{display:inline-flex;gap:6px;vertical-align:middle}
+  .goal-dots i{width:16px;height:16px;border-radius:50%;background:#e4e4e7}.goal-dots i.on{background:var(--blue)}
+  .fix{text-align:center;background:var(--yellow-soft);border-radius:18px;padding:14px;margin:10px 0}
+  .fix p{margin:0 0 10px;font-weight:800;font-size:18px}
+  @media (max-width:760px){.kits{grid-template-columns:1fr;gap:12px}.bench>div{font-size:27px;padding:6px 10px;min-height:64px}.sl{min-width:70px}.sl small{font-size:12px}.af{font-size:21px;padding:7px 12px}.sent{font-size:20px}}
+</style>
+</head>
+<body class="sp">
+<style>.site-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1a1a1c;color:#fff;font:800 15px Nunito,Verdana,serif;border-bottom:4px solid #c8102e}.site-bar a{color:#1a1a1c;background:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap}.site-bar a:hover{background:#f1f1f3}.site-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-bar a.all{background:rgba(255,255,255,.15);color:#fff}@media (max-width:560px){.site-bar a.all{display:none}}</style><nav class="site-bar"><a href="../index.html">← Class Website</a><span>🧱 Morphology Masters</span><a class="all" href="../index.html#spellgames">🐝 Spelling Games</a></nav>
+<main class="wrap" id="app"></main>
+<script src="../settings.js?v=3"></script>
+<script src="../assets/data.js?v=3"></script>
+<script src="../assets/kit.js?v=2"></script>
+<script src="../assets/words.js?v=1"></script>
+<script src="../assets/morphclues.js?v=1"></script>
+<script src="../assets/spell.js?v=1"></script>
+<script>
+  /* MORPHOLOGY MASTERS: add prefixes and suffixes to make real words.
+     Bases come from this week's spelling words first. Clue Quest sentences are in assets/morphclues.js. */
+  const app = $('#app');
+  const GAMES_ = {build:['🧱 Word Builder', 'How many real words can you make?'], clue:['🕵️ Clue Quest', 'Build the word that fits the sentence']};
+  const EXTRA = 'play help hope care read kind use like place happy spell heat lock pack think paint color teach fair turn wash friend quick soft dark sharp mess move build rest farm clean fill cover count even cook train'.split(' ');
+  let game = store.get('morphGame', 'build'), LIST = [], BASES = [], G = null, usedBase = new Set(), usedClue = new Set();
+  if(!GAMES_[game]) game = 'build';
+  const best = () => store.get('morphBest_' + game, 0);
+  const sName = s => s === 's' ? '-s / -es' : '-' + s;
+
+  function menu(){
+    G = null;
+    if(!LIST.length){ app.innerHTML = SP.noWords; return; }
+    app.innerHTML = `<div class="card">
+      ${SP.head('🧱', 'Morphology Masters', SP.listFor())}
+      ${SP.modeBar()}
+      <p class="sp-lbl">A prefix goes in front of a base word. A suffix goes at the end. Snap them on to make real words!</p>
+      <div class="chips">${Object.keys(GAMES_).map(k => `<button data-g="${k}" class="${k === game ? 'on' : ''}">${GAMES_[k][0]}<small>${GAMES_[k][1]}</small></button>`).join('')}</div>
+      <div class="start-row"><button class="big-btn go" id="go">Start building ▶</button></div>
+      ${best() ? `<p class="muted" style="text-align:center;font-weight:700;margin:12px 0 0">Your best score: ${best()}</p>` : ''}
+    </div>`;
+    document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { game = b.dataset.g; store.set('morphGame', game); menu(); });
+    $('#go').onclick = start;
+  }
+  function start(){
+    G = {kind: game, i: 0, score: 0, made: [], deck: game === 'build' ? buildDeck() : clueDeck()};
+    round();
+  }
+  const fresh = (list, used, key) => shuffle(list).sort((a, b) => used.has(key(a)) - used.has(key(b)));
+  function buildDeck(){
+    const mine = fresh(BASES, usedBase, x => x.base).slice(0, 4);
+    const more = fresh(EXTRA.filter(b => !BASES.some(x => x.base === b)).map(base => ({base, fam: SP.family(base)})), usedBase, x => x.base);
+    const deck = mine.concat(more.slice(0, 5 - mine.length));
+    deck.forEach(x => usedBase.add(x.base));
+    return deck;
+  }
+  function clueDeck(){
+    // Sentences from the live list count too, when the spelling word itself has a prefix or suffix.
+    const own = DATA.spelling.map(x => { const p = SP.split(x.word), s = SP.blank(x.sentence, x.word); return s && (p.p || p.s) ? [p.base, p.p, p.s, s, true] : null; }).filter(Boolean);
+    const affix = new Set(own.concat(DATA.spelling.map(x => { const p = SP.split(x.word); return [0, p.p, p.s]; })).flatMap(c => [c[1], c[2]]).filter(x => x && x !== 's'));
+    const bases = new Set(BASES.map(x => x.base));
+    const rank = c => (c[4] ? 6 : 0) + (affix.has(c[1]) || affix.has(c[2]) ? 3 : 0) + (bases.has(c[0]) ? 3 : 0) - (usedClue.has(c[3]) ? 7 : 0);
+    const seen = new Set();
+    const all = shuffle(own.concat(MORPH_CLUES)).filter(c => SP.build(c[0], c[1], c[2])).sort((a, b) => rank(b) - rank(a))
+      .filter(c => { const w = SP.build(c[0], c[1], c[2]).w; return !seen.has(w) && seen.add(w); });
+    const deck = shuffle(all.slice(0, 5).concat(shuffle(all.slice(5).filter(c => !usedClue.has(c[3]))).slice(0, 3)));
+    deck.forEach(c => usedClue.add(c[3]));
+    return deck;
+  }
+  function kit(p, s){
+    return `${p.length ? `<div class="kit"><p>Prefixes</p><div>${p.map(x => `<button class="af" data-p="${x}">${x}-</button>`).join('')}</div></div>` : ''}
+      ${s.length ? `<div class="kit"><p>Suffixes</p><div>${s.map(x => `<button class="af" data-s="${x}">${sName(x)}</button>`).join('')}</div></div>` : ''}`;
+  }
+  function round(){
+    const g = G, it = g.deck[g.i], isB = g.kind === 'build';
+    g.p = ''; g.s = ''; g.tries = 0; g.found = []; g.fix = null; g.wait = false;
+    let P, S, base;
+    if(isB){
+      base = it.base; g.goal = Math.min(4, it.fam.length);
+      const ps = new Set(it.fam.map(x => x.p).filter(Boolean)), ss = shuffle([...new Set(it.fam.map(x => x.s).filter(Boolean))]);
+      P = Object.keys(SP.PRE);
+      if(!ps.size) P = shuffle(P).slice(0, 3);
+      const rest = shuffle(Object.keys(SP.SUF).filter(x => !ss.includes(x)));
+      const show = new Set(ss.slice(0, 7).concat(rest.slice(0, Math.max(2, 7 - ss.length))));
+      S = Object.keys(SP.SUF).filter(x => show.has(x));
+      // The goal only counts words these tiles can make.
+      g.can = it.fam.filter(x => !x.s || show.has(x.s)); g.goal = Math.min(4, g.can.length);
+    } else {
+      base = it[0]; g.ans = SP.build(it[0], it[1], it[2]);
+      const mix = (all, a) => { const k = new Set([a].concat(shuffle(Object.keys(all).filter(x => x !== a)).slice(0, 4))); return Object.keys(all).filter(x => k.has(x)); };
+      P = it[1] ? mix(SP.PRE, it[1]) : []; S = it[2] ? mix(SP.SUF, it[2]) : [];
+    }
+    g.base = base;
+    app.innerHTML = `<div class="card play-card">
+      <div class="hud"><button class="icon-btn" id="menu">← Menu</button><b>⭐ <span id="score">${g.score}</span></b><span class="sp-gap"></span><b>${isB ? 'Base' : 'Clue'} ${g.i + 1} of ${g.deck.length}</b></div>
+      ${isB ? `<p class="sp-lbl" style="text-align:center">Make ${g.goal} real ${g.goal === 1 ? 'word' : 'words'} from <u>${esc(base)}</u> &nbsp;<span class="goal-dots" id="dots"></span></p>`
+        : `<p class="sent" id="sent">${esc(it[3])}</p>`}
+      <div class="bench">${P.length ? '<div class="sl p" id="slP"></div>' : ''}<div class="base">${esc(base)}</div>${S.length ? '<div class="sl s" id="slS"></div>' : ''}</div>
+      <div class="mean" id="mean" aria-live="polite"></div>
+      <div class="kits ${P.length && S.length ? '' : 'one'}">${kit(P, S)}</div>
+      <div id="fix"></div>
+      <div class="sp-msg" id="msg"></div>
+      <div class="row-btns" id="btns" style="margin-top:0"><button class="big-btn go" id="try">Build it! 🔨</button></div>
+      ${isB ? '<div class="found" id="found" style="justify-content:center;margin-top:16px"></div>' : ''}</div>`;
+    $('#menu').onclick = menu; $('#try').onclick = tryIt;
+    document.querySelectorAll('.af').forEach(b => b.onclick = () => {
+      if(g.fix || g.wait) return;
+      if(b.dataset.p) g.p = g.p === b.dataset.p ? '' : b.dataset.p; else g.s = g.s === b.dataset.s ? '' : b.dataset.s;
+      note(''); bench();
+    });
+    if($('#slP')) $('#slP').onclick = () => { if(!g.fix && !g.wait){ g.p = ''; bench(); } };
+    if($('#slS')) $('#slS').onclick = () => { if(!g.fix && !g.wait){ g.s = ''; bench(); } };
+    bench(); dots();
+  }
+  function bench(){
+    const g = G;
+    document.querySelectorAll('.af').forEach(b => { const on = b.dataset.p ? b.dataset.p === g.p : b.dataset.s === g.s; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const set = (id, v, t, l) => { const e = $(id); if(!e) return; e.classList.toggle('full', !!v); e.innerHTML = v ? esc(t) : `<small>${l}</small>`; };
+    set('#slP', g.p, g.p + '-', 'prefix'); set('#slS', g.s, sName(g.s), 'suffix');
+    $('#mean').textContent = [g.p && `${g.p}- means ${SP.PRE[g.p]}.`, g.s && `${sName(g.s)} means ${SP.SUF[g.s]}.`].filter(Boolean).join('  ');
+  }
+  function dots(){
+    const g = G; if(!$('#dots')) return;
+    $('#dots').innerHTML = Array.from({length: g.goal}, (_, i) => `<i class="${i < g.found.length ? 'on' : ''}"></i>`).join('');
+    $('#found').innerHTML = g.found.map(w => `<span>${esc(w)}</span>`).join('');
+  }
+  const note = (t, c) => { const m = $('#msg'); m.className = 'sp-msg ' + (c || ''); m.textContent = t; };
+  const add = n => { G.score += n; $('#score').textContent = G.score; };
+
+  function tryIt(){
+    const g = G; if(g.fix || g.wait) return;
+    if(!g.p && !g.s){ note(g.kind === 'build' ? 'Pick a prefix, a suffix, or both.' : 'Pick a tile first.', 'no'); return; }
+    const d = SP.build(g.base, g.p, g.s);
+    if(g.kind === 'clue' && (!d || d.w !== g.ans.w)){
+      g.tries++; sndWrong();
+      if(g.tries >= 3){ g.p = g.deck[g.i][1]; g.s = g.deck[g.i][2]; bench(); note(`The word is ${g.ans.w}.`, 'no'); solved(g.ans, 0); return; }
+      const a = g.deck[g.i];
+      note(g.tries === 2 ? `Hint: look for the part that means "${a[1] ? SP.PRE[a[1]] : SP.SUF[a[2]]}".` : 'That does not fit the sentence. Try another part!', 'no'); return;
+    }
+    if(!d){ note(`${g.p + (SP.attach(g.base, g.s)[0] || {w: g.base + g.s}).w} is not in our word list. Try another part!`, 'no'); sndWrong(); return; }
+    if(g.found.includes(d.w)){ note(`You already made ${d.w}!`, 'no'); return; }
+    d.rule ? askSpelling(d) : solved(d, 10);
+  }
+  /** The base word changes its spelling, so the student spells the new word. */
+  function askSpelling(d){
+    const g = G; g.fix = d; let miss = 0;
+    note('');
+    $('#btns').innerHTML = '';
+    $('#fix').innerHTML = `<div class="fix"><p>Real word! But watch out, the spelling changes. How do you spell it?</p>
+      <input class="sp-in" id="in" maxlength="16" aria-label="Spell the new word" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="row-btns">${canSpeak ? '<button class="big-btn soft" id="hear">🔊 Hear it</button>' : ''}<button class="big-btn check" id="ck">Check ✓</button></div></div>`;
+    const inp = $('#in'); inp.focus(); say(d.w, .8);
+    if($('#hear')) $('#hear').onclick = () => say(d.w, .8);
+    const ck = () => {
+      if(!g.fix) return;
+      const w = SP.clean(inp.value); if(!w){ inp.focus(); return; }
+      if(w === d.w){ g.fix = null; $('#fix').innerHTML = ''; solved(d, miss ? 10 : 15); return; }
+      miss++; sndWrong(); inp.classList.remove('no'); void inp.offsetWidth; inp.classList.add('no');
+      if(miss < 3){ note('Spelling rule: ' + SP.RULES[d.rule], 'no'); inp.select(); }
+      else { g.fix = null; $('#fix').innerHTML = ''; solved(d, 5); }
+    };
+    $('#ck').onclick = ck; inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); ck(); } };
+  }
+  function solved(d, pts){
+    const g = G;
+    if(pts){ add(pts); sndRight(); note(`+${pts}  ${d.w}${d.rule ? '. ' + SP.RULES[d.rule] : '!'}`, 'ok'); g.made.push(d.w); }
+    say(d.w, .85);
+    const last = g.i === g.deck.length - 1, nx = `<button class="big-btn go" id="nx">${last ? 'See my score 🏆' : 'Next ▶'}</button>`;
+    if(g.kind === 'clue'){
+      g.wait = true;
+      $('#sent').innerHTML = esc(g.deck[g.i][3]).replace(/_+/g, `<u style="color:#8f0d20">${esc(d.w)}</u>`);
+      $('#btns').innerHTML = nx;
+    } else {
+      g.found.push(d.w); g.p = ''; g.s = ''; bench(); dots();
+      const more = g.can.length - g.found.length;
+      $('#btns').innerHTML = `<button class="big-btn ${g.found.length >= g.goal && more ? 'soft' : 'go'}" id="try">${g.found.length >= g.goal && more ? 'Build more for a bonus 🔨' : 'Build it! 🔨'}</button>${g.found.length >= g.goal ? nx : ''}`;
+      if(!more) $('#try').remove(); else $('#try').onclick = tryIt;
+      if(g.found.length === g.goal){ note(`Goal reached! ${more ? `${more} more ${more === 1 ? 'word is' : 'words are'} still hiding.` : 'You found every word!'}`, 'ok'); }
+    }
+    if($('#nx')){ $('#nx').onclick = () => { g.i++; g.i < g.deck.length ? round() : finish(); }; $('#nx').focus({preventScroll: true}); }
+  }
+  function finish(){
+    const g = G, top = g.score > best(), had = best();
+    if(top) store.set('morphBest_' + g.kind, g.score);
+    app.innerHTML = `<div class="card endcard"><div class="score">${g.score}</div>
+      <h3>${g.made.length ? `You built ${g.made.length} real ${g.made.length === 1 ? 'word' : 'words'}!` : 'Keep building!'}${top && had ? ' New best score!' : ''}</h3>
+      <div class="found" style="margin-top:14px">${g.made.map(w => `<span>${esc(w)}</span>`).join('')}</div>
+      <div class="row-btns"><button class="big-btn soft" id="menu">Menu</button><button class="big-btn go" id="again">Play again ▶</button></div></div>`;
+    sndWin(); if(top) confetti();
+    $('#menu').onclick = menu; $('#again').onclick = start; window.scrollTo(0, 0);
+  }
+  DATA.ready.then(() => {
+    LIST = [...new Set(DATA.spelling.map(x => SP.clean(x.word)).filter(Boolean))];
+    BASES = [...new Set(LIST.map(w => SP.split(w).base))].map(base => ({base, fam: SP.family(base)})).filter(x => x.fam.length >= 3);
+    menu();
+  });
+</script>
+</body>
+</html>

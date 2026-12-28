@@ -1,0 +1,34 @@
+/* Shared look for the games on the Spelling Games tab. */
+.sp,.sp button,.sp input,.sp h1,.sp h2,.sp h3{font-family:Nunito,Verdana,serif}
+.sp h1,.sp h2,.sp h3{font-weight:800}
+.sp .card{max-width:760px;margin:0 auto}
+.modebar{display:flex;gap:6px;background:#e4e4e7;border-radius:16px;padding:5px;margin:0 0 16px}
+.modebar button{flex:1;border-radius:12px;padding:9px 8px;font-weight:800;color:var(--muted);line-height:1.2}
+.modebar button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.modebar button:disabled{cursor:default}
+.modebar small{display:block;font-size:12px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chips button{background:#efeff1;border:3px solid transparent;border-radius:14px;padding:10px 16px;font-weight:800;text-align:left;line-height:1.25}
+.chips button small{display:block;font-weight:700;color:var(--muted);font-size:13px}
+.chips button.on{background:#fff;border-color:var(--ink)}
+.sp-lbl{font-weight:800;font-size:18px;margin:0 0 8px}
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.hud .sp-gap{flex:1}
+.hud b{font-size:20px;font-weight:800}
+.hud .time.low{color:var(--blue)}
+.sp-msg{min-height:30px;font-weight:800;font-size:17px;text-align:center;margin:8px 0}
+.sp-msg.ok{color:var(--green)} .sp-msg.no{color:#8f0d20}
+.found{display:flex;flex-wrap:wrap;gap:7px}
+.found span,.found button{background:#efeff1;border-radius:10px;padding:4px 11px;font-weight:700;font-size:17px}
+.found .star{background:var(--coral-soft);color:#8f0d20}
+.found .list{background:var(--ink);color:#fff}
+.sp-in{width:100%;max-width:340px;font-size:28px;font-weight:700;text-align:center;letter-spacing:.06em;padding:9px 14px;border:3px solid #a9aab0;border-radius:16px;outline:none;background:#fff;color:var(--ink)}
+.sp-in:focus{border-color:var(--ink)}
+.sp-in.no{border-color:var(--blue);animation:shake .4s}
+.sp-in.ok{border-color:var(--green);background:var(--green-soft)}
+.endcard{text-align:center}
+.endcard h3{font-size:24px}
+.endcard .found{justify-content:center;margin:8px 0 16px}
+.endcard .sp-lbl{margin-top:16px}
+.sp button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.sp *{animation:none!important;transition:none!important}}

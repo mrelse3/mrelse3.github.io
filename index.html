@@ -133,13 +133,14 @@
     <section class="view" data-view="home"></section>
     <section class="view" data-view="week"></section>
     <section class="view" data-view="spelling"></section>
+    <section class="view" data-view="spellgames"></section>
     <section class="view" data-view="games"></section>
   </main>
   <footer id="footer"></footer>
 </div>
 
-<script src="settings.js"></script>
-<script src="assets/data.js"></script>
+<script src="settings.js?v=3"></script>
+<script src="assets/data.js?v=3"></script>
 <script src="assets/kit.js?v=2"></script>
 <script>
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -298,7 +299,7 @@
 
 
   /* ---------- header + tabs ---------- */
-  const TABS = [['home','🏠','Home'], ['week','📚','This Week'], ['spelling','🔤','Spelling'], ['games','🎮','Games']];
+  const TABS = [['home','🏠','Home'], ['week','📚','This Week'], ['spelling','🔤','Spelling'], ['spellgames','🐝','Spelling Games'], ['games','🎮','Games']];
   $('#logo').textContent = DATA.logoText || (DATA.className || '?').charAt(0);
   $('#className').textContent = DATA.className;
   $('#tagline').textContent = DATA.tagline;
@@ -391,13 +392,32 @@
           <div class="card-head"><h3>Spelling${DATA.spellingDate ? ' · ' + esc(DATA.spellingDate) : ''}</h3><button class="link-btn" data-go="spelling">All words →</button></div>
           <p class="muted" style="margin:6px 0 0">${listWords.length} words this week${DATA.spelling.length > listWords.length ? ' + review & challenge' : ''}</p>
           <div class="word-peek">${peek}${listWords.length > 8 ? '<span>…</span>' : ''}</div>
-          <div class="row-btns" style="justify-content:flex-start;margin-top:16px"><button class="pill-btn" id="homePractice">🎧 Practice now</button></div>
+          <div class="row-btns" style="justify-content:flex-start;margin-top:16px"><button class="pill-btn" id="homePractice">🎧 Practice now</button><button class="pill-btn ghost" data-go="spellgames">🐝 Spelling games</button></div>
         </div>
       </div>`;
     $('#homePractice').onclick = () => { go('spelling'); spellMode('practice'); };
   }
 
-  /* ---------- GAMES (every game in one place) ---------- */
+  /* ---------- SPELLING GAMES (all use the live spelling list) ---------- */
+  function gameCard(g){
+    const [c, soft] = gameColors(g);
+    return `<a class="game" href="games/${g.id}.html" style="--gc:${c};--gs:${soft}">
+      <div class="top"><div class="gi">${g.icon}</div><div><div class="subj">${esc(g.subject)}</div><h3>${esc(g.title)}</h3></div></div>
+      <p>${esc(g.blurb)}</p><span class="play-btn">Play ▶</span></a>`;
+  }
+  function renderSpellGames(){
+    const n = DATA.spelling.length;
+    $('[data-view=spellgames]').innerHTML = `
+      <div class="eyebrow">Spelling games</div>
+      <h2 class="page-title">Play with this week's words!</h2>
+      <p class="muted" style="margin:-8px 0 16px;font-weight:700">${n ? `${n} words${DATA.spellingDate ? ' for ' + esc(DATA.spellingDate) : ' on the list'}.` : 'No words posted yet.'} <button class="link-btn" data-go="spelling">See the list →</button></p>
+      <div class="games">${DATA.spellGames.map(gameCard).join('')}</div>
+      <div class="teacher-links">Teacher projector game:
+        <a href="games/spelling.html?pods=1">🔤 Spelling Showdown pods</a>
+      </div>`;
+  }
+
+  /* ---------- GAMES (every other game in one place) ---------- */
   let gameFilter = store.get('gameFilter', 'All');
   function renderGames(){
     const subjects = ['All'].concat([...new Set(DATA.games.map(g => g.subject))]);
@@ -407,14 +427,8 @@
       <div class="eyebrow">Class games</div>
       <h2 class="page-title">Pick a game!</h2>
       <div class="filters">${subjects.map(s => `<button data-filter="${esc(s)}" class="${s === gameFilter ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>
-      <div class="games">${list.map(g => {
-        const [c, soft] = gameColors(g);
-        return `<a class="game" href="games/${g.id}.html" style="--gc:${c};--gs:${soft}">
-          <div class="top"><div class="gi">${g.icon}</div><div><div class="subj">${esc(g.subject)}</div><h3>${esc(g.title)}</h3></div></div>
-          <p>${esc(g.blurb)}</p><span class="play-btn">Play ▶</span></a>`;
-      }).join('')}</div>
+      <div class="games">${list.map(gameCard).join('')}</div>
       <div class="teacher-links">Teacher projector games:
-        <a href="games/spelling.html?pods=1">🔤 Spelling Showdown pods</a>
         <a href="games/factfamily.html">🏠 Fact Family class battle</a>
       </div>`;
     document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { gameFilter = b.dataset.filter; store.set('gameFilter', gameFilter); renderGames(); });
@@ -422,8 +436,9 @@
 
 
   /* ---------- start ---------- */
-  renderHome(); renderWeek(); renderSpelling(); renderGames();
+  renderHome(); renderWeek(); renderSpelling(); renderSpellGames(); renderGames();
   go(DATA.tab || 'home');
+  DATA.ready.then(changed => { if(changed && !quiz){ renderHome(); renderSpelling(); renderSpellGames(); } });
   window.addEventListener('hashchange', () => go(location.hash.replace('#', '') || 'home'));
 </script>
 </body>
